@@ -1,0 +1,72 @@
+# Benchmarks
+
+**Status:** Geplant. Es liegen noch keine Messungen vor.
+
+Dieses Kapitel legt fest, wie die Plattformen verglichen werden, und nimmt später
+die Ergebnisse auf.
+
+## Ziel
+
+Die Messungen sollen zeigen, welche Modelle auf welcher Hardware sinnvoll nutzbar
+sind. Im Vordergrund steht die praktische Nutzung durch einzelne Anwender, nicht
+der maximale Durchsatz eines Serversystems.
+
+## Messgrößen
+
+| Messgröße | Einheit | Aussage |
+|---|---|---|
+| Zeit bis zum ersten Token | s | Wahrgenommene Reaktionszeit |
+| Prompt-Verarbeitung | Token/s | Geschwindigkeit beim Einlesen der Eingabe |
+| Generierung | Token/s | Geschwindigkeit der Ausgabe |
+| Ladezeit des Modells | s | Wartezeit beim ersten Aufruf oder Modellwechsel |
+| Maximaler Speicherbedarf | GB | Nutzbare Modellgröße und Reserve |
+| Leistungsaufnahme | W | Verbrauch im Leerlauf und unter Last |
+| Energie pro Token | J/Token | Effizienz der Generierung |
+
+Geschwindigkeit sagt nichts über die Qualität der Antworten aus. Die Eignung für
+konkrete Aufgaben wird gesondert anhand der
+[Anwendungsfälle](03-architektur.md#anwendungsfälle) bewertet.
+
+## Vergleichbarkeit
+
+Für einen fairen Vergleich gelten folgende Regeln:
+
+- gleiches Modell und möglichst gleiche Quantisierung auf allen Plattformen;
+- gleiche Prompts, Kontextlängen und Ausgabelängen;
+- gleiche Einstellungen für die Textgenerierung;
+- keine anderen rechenintensiven Programme während der Messung;
+- mehrere Durchläufe, angegeben werden Median und Streuung;
+- Messung mit kaltem und mit bereits geladenem Modell getrennt ausweisen;
+- Zwischenspeicherung von Prompts berücksichtigen oder abschalten.
+
+Nutzen zwei Plattformen unterschiedliche Laufzeiten oder Modellformate, wird dies
+angegeben. Das Ergebnis vergleicht dann die Kombination aus Hardware und Software,
+nicht die Hardware allein.
+
+## Testszenarien
+
+| Szenario | Eingabe | Ausgabe | Zweck |
+|---|---|---|---|
+| Kurzer Chat | Kurz | Mittel | Alltägliche Nutzung |
+| Dokumentanalyse | Lang | Kurz | Prompt-Verarbeitung |
+| Codegenerierung | Mittel | Lang | Dauerhafte Generierung |
+| Langer Kontext | Sehr lang | Mittel | Einfluss des KV-Cache |
+
+Konkrete Modelle, Prompts und Token-Anzahlen werden vor der ersten Messung
+festgelegt.
+
+## Angaben je Messung
+
+- Plattform mit Prozessor, Grafikkarte und Speicher;
+- Betriebssystem und Treiberversion;
+- LLM-Laufzeit mit Version und Einstellungen;
+- Modell, Version, Format und Quantisierung;
+- Kontextlänge und Testszenario;
+- Anzahl der Durchläufe;
+- Messverfahren für die Leistungsaufnahme.
+
+## Ergebnisse
+
+| Plattform | Modell | Quantisierung | Szenario | Erster Token | Prompt | Generierung | Speicher | Leistung |
+|---|---|---|---|---|---|---|---|---|
+| Mac mini | – | – | – | – | – | – | – | – |

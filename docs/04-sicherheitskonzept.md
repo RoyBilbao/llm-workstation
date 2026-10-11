@@ -1,0 +1,129 @@
+# Sicherheitskonzept
+
+Das Sicherheitskonzept gilt für alle Plattformen. Wie die Regeln auf einem
+bestimmten Betriebssystem umgesetzt werden, beschreiben die jeweiligen
+[Umsetzungen](30-umsetzungen.md).
+
+## Leitlinien
+
+1. **Geringste Rechte:** Jeder Benutzer und Dienst erhält nur die für seine
+   Aufgabe erforderlichen Rechte.
+2. **Rollentrennung:** Administration, persönliche Nutzung und KI-Dienste werden
+   voneinander getrennt.
+3. **Technische statt promptbasierte Sicherheit:** Modellinstruktionen ersetzen
+   keine Betriebssystem- und Netzwerkberechtigungen.
+4. **Kein pauschaler Datenzugriff:** KI-Dienste erhalten keinen uneingeschränkten
+   Zugriff auf Benutzerverzeichnisse oder externe Speicher.
+5. **Werkzeugkontrolle:** Datei- und Shell-Aktionen laufen über eine kontrollierte
+   Schicht.
+6. **Freigabe vor riskanten Aktionen:** Schreib-, Verschiebe- und Löschoperationen
+   benötigen zunächst eine ausdrückliche Freigabe.
+7. **Keine Internet-Exposition:** Verwaltungs- und Modell-APIs werden nicht ins
+   Internet veröffentlicht.
+8. **Nachvollziehbarkeit:** Relevante Aktionen und Konfigurationsänderungen werden
+   dokumentiert.
+9. **Wiederherstellbarkeit:** Sicherung und Wiederherstellung sind Teil des
+   Betriebs.
+
+## Rollen
+
+| Rolle | Zweck |
+|---|---|
+| Administratorkonto | Systeminstallation, Updates und administrative Änderungen |
+| Persönlicher Administrationsbenutzer | Interaktive Wartung und SSH-Administration |
+| Dienstbenutzer | Betrieb der dafür vorgesehenen KI-Dienste |
+
+Die endgültige Anzahl der Konten und ihre Rechte werden vor der jeweiligen
+Implementierung festgelegt. Ein Dienstkonto soll kein Administrator sein und kein
+interaktives Arbeitskonto ersetzen. Es erhält ein eigenes Datenverzeichnis, damit
+Anwendungsdaten, Konfigurationen und temporäre Dateien nicht im persönlichen
+Verzeichnis eines Administrators liegen.
+
+## Regeln für LLM und Agenten
+
+- Das LLM erhält keine Administratorrechte.
+- Die LLM-Laufzeit erhält keine pauschalen Zugriffsrechte auf
+  Benutzerverzeichnisse.
+- Agentenwerkzeuge werden nicht direkt auf dem Host mit weitreichenden Rechten
+  ausgeführt.
+- Schreib- und Löschoperationen werden zunächst deaktiviert oder durch Freigaben
+  geschützt.
+- Geheimnisse und Zugangsdaten werden nicht in Modellprompts oder ungeschützten
+  Konfigurationsdateien abgelegt.
+
+## Netzwerk und Fernzugriff
+
+Der Host wird im lokalen Netzwerk bereitgestellt. Die Adressierung wird je
+Umsetzung dokumentiert. Bevorzugt wird eine DHCP-Reservierung, damit die Adresse
+stabil bleibt, ohne eine kollidierende manuelle Konfiguration am Host zu erzeugen.
+
+SSH (Secure Shell) ermöglicht eine verschlüsselte administrative Verbindung. Dafür
+gelten folgende Regeln:
+
+- Anmeldung bevorzugt über kryptografische Schlüssel;
+- passwortgeschützter privater Schlüssel auf dem Administrationsclient;
+- Beschränkung auf ausdrücklich berechtigte Benutzer;
+- Prüfung der Host-Identität;
+- Beschränkung des Zugriffs auf das lokale Netzwerk;
+- keine Router-Portfreigabe für SSH.
+
+## API-Zugriff
+
+Die Modell-API wird nicht ungeschützt im gesamten Netzwerk veröffentlicht. Der
+Zugriff wird auf die tatsächlich benötigten Komponenten begrenzt. Die Agenten-VM
+soll vom Host nur den erforderlichen Endpunkt der LLM-Laufzeit erreichen können.
+
+Zu prüfen sind insbesondere:
+
+- Netzwerkmodus der VM;
+- Firewallregeln auf Host und Gast;
+- Bind-Adresse und Erreichbarkeit der API;
+- Authentifizierung bzw. Zugriffsbeschränkung;
+- Verhinderung unnötiger eingehender Verbindungen;
+- Protokollierung.
+
+## Isolation der Agenten-VM
+
+Autonome oder teilautonome Agenten können Dateien verändern, Programme ausführen
+und auf externe Ressourcen zugreifen. Diese Fähigkeiten erhöhen das
+Schadenspotenzial bei Fehlkonfigurationen oder manipulierten Eingaben. Deshalb
+findet die Agentenausführung nicht unmittelbar auf dem Host statt, sondern in einer
+separaten Linux-VM.
+
+Es werden keine allgemeinen Host-Verzeichnisse eingebunden. Mögliche Verfahren für
+die Übergabe von Arbeitsdaten sind:
+
+- kontrollierte Übergabe einzelner Dateien;
+- ein dediziertes Austauschverzeichnis mit minimalen Rechten;
+- ein vermittelnder Dienst, der einzelne Dateioperationen anbietet.
+
+Die konkrete Methode wird nach einer Sicherheits- und Praxisevaluierung ausgewählt.
+
+Eine VM ist eine zusätzliche Sicherheitsgrenze, aber keine absolute Garantie.
+Gemeinsam genutzte Ordner, Netzwerkverbindungen, Zwischenablage, Geräteweitergabe
+und die Virtualisierungssoftware selbst können neue Angriffsflächen darstellen. Die
+VM wird deshalb möglichst minimal konfiguriert und erhält nur die notwendigen
+Ressourcen und Schnittstellen.
+
+## Daten- und Werkzeugzugriff
+
+Datenzugriff wird nicht dadurch gewährt, dass ein Modell darum bittet. Er wird durch
+die umgebende Anwendung und das Betriebssystem technisch begrenzt. Vor jeder
+Dateioperation prüft die Berechtigungsschicht, ob:
+
+- die Datei im freigegebenen Arbeitsbereich liegt;
+- die angeforderte Aktion erlaubt ist;
+- das Ziel zulässig ist;
+- eine Benutzerbestätigung erforderlich ist.
+
+Werkzeuge werden einzeln freigegeben. Ein Agent erhält beispielsweise nicht
+automatisch eine uneingeschränkte Shell, nur weil er eine Datei lesen können soll.
+Für jede Werkzeugklasse werden Zweck, erlaubte Parameter, Dateipfade,
+Netzwerkzugriffe und Freigabeanforderungen dokumentiert.
+
+Schreib-, Verschiebe- und Löschoperationen werden zunächst nur nach expliziter
+Freigabe ermöglicht. Später können eng begrenzte, reversible Aktionen automatisiert
+werden.
+
+Wie ein externer Speicher kontrolliert angebunden werden kann, zeigt der
+[Anhang](90-anhang.md).
