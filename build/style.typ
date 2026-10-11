@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 RoyBilbao
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // PDF layout. Pandoc's Typst template imports and calls `conf`.
 // All fonts used here are embedded in Typst.
 #let conf(

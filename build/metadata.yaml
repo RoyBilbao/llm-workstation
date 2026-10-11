@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 RoyBilbao
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 title: Konzeption und Implementierung einer lokalen LLM-Workstation
 subtitle: Sicherheitsarchitektur, lokale KI-Inferenz und kontrollierte Agentenausführung
 lang: de-DE

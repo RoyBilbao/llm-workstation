@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 RoyBilbao
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build from docs/*.md as PDF and/or ODT in a container.
 # Usage: build/build.sh [pdf|odt|all]
 set -euo pipefail
@@ -19,7 +21,7 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-mkdir -p "$root/build/out"
+mkdir -p "$root/dist"
 
 # Run inside docs/ so that relative links and images resolve.
 cd "$root/docs"
@@ -52,17 +54,17 @@ common=(
 build_pdf() {
   run pandoc "${common[@]}" --to=typst \
     --variable=template=/build/style.typ \
-    --output="/data/build/out/$name.typ" "${chapters[@]}"
+    --output="/data/dist/$name.typ" "${chapters[@]}"
   run typst compile --root /data \
-    "/data/build/out/$name.typ" "/data/build/out/$name.pdf"
-  echo "Created build/out/$name.pdf"
+    "/data/dist/$name.typ" "/data/dist/$name.pdf"
+  echo "Created dist/$name.pdf"
 }
 
 build_odt() {
   run pandoc "${common[@]}" --to=odt \
     --reference-doc=/data/build/reference.odt \
-    --output="/data/build/out/$name.odt" "${chapters[@]}"
-  echo "Created build/out/$name.odt"
+    --output="/data/dist/$name.odt" "${chapters[@]}"
+  echo "Created dist/$name.odt"
 }
 
 case "$target" in

@@ -19,7 +19,7 @@ build/build.sh pdf    # nur PDF
 build/build.sh odt    # nur ODT
 ```
 
-Die Ergebnisse liegen in `build/out/` und werden nicht versioniert.
+Die Ergebnisse liegen in `dist/` und werden nicht versioniert.
 
 Das Inhaltsverzeichnis im ODT ist nach dem Öffnen zunächst leer. LibreOffice füllt
 es über *Extras → Aktualisieren → Verzeichnisse und Tabellen*. Im PDF ist es immer
@@ -38,3 +38,15 @@ vollständig.
 Neue Kapitel werden anhand ihrer Nummer automatisch eingeordnet. Datei `00` wird
 zum Abstract, Dateien ab `90` erhalten keine Kapitelnummer. Links auf fehlende
 Kapitel oder Überschriften brechen den Vorgang mit einer Meldung ab.
+
+## Lizenz
+
+Alle Dateien in diesem Ordner stehen unter der [GPL 2.0 oder neuer](LICENSE)
+(`GPL-2.0-or-later`), Copyright 2026 RoyBilbao.
+
+`reference.odt` ist eine angepasste Fassung der Standardvorlage von
+[Pandoc](https://github.com/jgm/pandoc), Copyright John MacFarlane. Geändert wurden
+2026 Seitenformat, Überschriften, Kapitelnummerierung, Seitenumbrüche und Tabellen.
+
+Die erzeugten Dokumente in `dist/` stehen wie die Texte unter
+[CC BY 4.0](../LICENSE).

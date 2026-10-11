@@ -38,6 +38,14 @@ Die wichtigsten Grundsätze:
 - **Konkrete Einrichtung:** [Umsetzung auf dem Mac mini](docs/31-umsetzung-mac-mini.md)
 - **Hardware im Vergleich:** [Hardwareplattformen](docs/05-hardwareplattformen.md)
 
+## Lizenz
+
+- **Dokumentation:** [CC BY 4.0](LICENSE). Das gilt für Texte, Abbildungen,
+  Messergebnisse und Codebeispiele sowie für die daraus erzeugten PDF- und
+  ODT-Dateien. Weitergabe und Bearbeitung sind erlaubt, wenn „RoyBilbao“ als Urheber
+  genannt, die Lizenz verlinkt und Änderungen kenntlich gemacht werden.
+- **Werkzeuge in `build/`:** [GPL 2.0 oder neuer](build/LICENSE).
+
 ## English summary
 
 This project documents how to run large language models locally, written in German
@@ -45,3 +53,6 @@ in the style of a study thesis. It covers the fundamentals, a hardware-independe
 architecture and security concept, and a reference implementation on an Apple Mac
 mini. Benchmarks and comparisons with PCs and dedicated GPUs are intended to
 follow. The implementation is currently in the planning stage.
+
+The documentation, including its code examples, is licensed under CC BY 4.0. The
+tools in `build/` are licensed under GPL 2.0 or later.

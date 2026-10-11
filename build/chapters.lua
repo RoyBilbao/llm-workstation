@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 RoyBilbao
+-- SPDX-License-Identifier: GPL-2.0-or-later
+
 -- Merge the chapter files into one document.
 --   * Links between chapter files become internal links.
 --   * 00-*.md becomes the abstract, 90-*.md and above stay unnumbered.
