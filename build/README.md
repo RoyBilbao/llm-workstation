@@ -8,8 +8,15 @@ Benötigt wird nur Docker. Pandoc und Typst laufen im Container und müssen nich
 installiert werden. Das Image `pandoc/typst` (rund 92 MB) wird beim ersten Aufruf
 automatisch geladen. Seine Version ist in `build.sh` festgelegt.
 
-Unter Windows mit WSL muss in Docker Desktop die Integration für die verwendete
-Distribution aktiv sein: *Settings → Resources → WSL integration*.
+Unter Windows mit WSL gibt es zwei Möglichkeiten:
+
+- **Docker Engine direkt in der WSL-Distribution:** Docker Desktop ist dann nicht
+  nötig. Der Docker-Dienst muss laufen und der eigene Benutzer darauf zugreifen
+  dürfen, zum Beispiel über die Gruppe `docker`.
+- **Docker Desktop:** Die Integration für die verwendete Distribution muss aktiv
+  sein: *Settings → Resources → WSL integration*.
+
+Ob Docker bereit ist, zeigt `docker info`.
 
 ## Verwendung
 
