@@ -85,7 +85,7 @@ Für jedes erzeugte Token müssen die aktiven Gewichte aus dem Speicher gelesen
 werden. Daraus ergibt sich eine grobe Obergrenze für eine einzelne Anfrage:
 
 ```text
-Token pro Sekunde ≲ Speicherbandbreite in GB/s / gelesene Gewichte pro Token in GB
+Token pro Sekunde ≤ Speicherbandbreite in GB/s / gelesene Gewichte pro Token in GB
 ```
 
 Ein Rechenbeispiel: Bei 200 GB/s und 20 GB aktiven Gewichten sind höchstens etwa
