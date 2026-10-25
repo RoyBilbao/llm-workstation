@@ -137,6 +137,132 @@ Betriebssystem, weitere Dienste und gegebenenfalls eine VM ihren Anteil benötig
 Unter macOS gibt es außerdem einen Richtwert dafür, wie viel Speicher die GPU ohne
 Leistungseinbußen belegen kann [[Apple-Metal]](90-anhang.md#quellenverzeichnis).
 
+## Training und Anpassung
+
+### Wie ein Sprachmodell trainiert wird
+
+Beim Training werden die Parameter eines Modells schrittweise so verändert, dass
+seine Vorhersagen besser werden. Das Modell erhält einen Textausschnitt, sagt das
+nächste Token voraus und wird mit dem tatsächlichen Token verglichen. Aus der
+Abweichung wird berechnet, in welche Richtung jeder Parameter angepasst werden muss.
+Dieser Schritt wiederholt sich über sehr große Textmengen. Die Texte selbst werden
+dabei nicht wie in einer Datenbank abgelegt, das Gelernte steckt in den Parametern.
+
+Die Entwicklung heutiger Sprachmodelle besteht aus zwei Hauptphasen [[Llama3]](90-anhang.md#quellenverzeichnis):
+
+1. **Vortraining (Pre-Training):** Das Modell lernt an großen Textmengen, das nächste
+   Token vorherzusagen. Dabei nimmt es Sprachstruktur und Wissen aus den Texten auf.
+   Das Ergebnis heißt Basismodell. Es setzt Texte fort, folgt aber noch nicht
+   zuverlässig Anweisungen.
+2. **Nachtraining (Post-Training):** Das Modell lernt, Anweisungen zu befolgen und
+   sich wie ein Assistent zu verhalten.
+
+Für das Nachtraining ist das bei InstructGPT beschriebene Vorgehen ein bekanntes
+Beispiel [[Ouyang22]](90-anhang.md#quellenverzeichnis): Zuerst lernt das Modell aus Musterantworten, die Menschen
+geschrieben haben. Danach bewerten Menschen mehrere Antworten des Modells im Vergleich.
+Aus diesen Bewertungen entsteht ein Belohnungsmodell, mit dem das Sprachmodell per
+bestärkendem Lernen weiter verbessert wird (Reinforcement Learning from Human
+Feedback, RLHF). Andere Modelle nutzen einfachere Verfahren, Llama 3 zum Beispiel
+Direct Preference Optimization (DPO) [[Llama3]](90-anhang.md#quellenverzeichnis).
+
+Das Vortraining ist der aufwendigste Teil. Llama 3.1 mit 405B wurde mit 15,6 Billionen
+Token auf bis zu 16 000 Rechenzentrums-GPUs trainiert [[Llama3]](90-anhang.md#quellenverzeichnis). Auf einer
+einzelnen Workstation lässt sich das nicht nachmachen. Diese Arbeit verwendet deshalb
+fertig trainierte Modelle, deren Gewichte frei heruntergeladen werden können.
+
+Für den lokalen Betrieb folgt daraus:
+
+- **Wissensstand:** Ein Modell kennt aus dem Training nur, was in dessen Daten enthalten
+  war. Neuere oder interne Informationen müssen anders bereitgestellt werden.
+- **Kein Lernen im Betrieb:** Bei der Inferenz bleiben die Parameter unverändert. Ein
+  Gespräch verändert das Modell nicht. Scheinbare Erinnerungen entstehen, weil die
+  Anwendung frühere Inhalte erneut als Eingabe mitschickt.
+- **Herkunft:** Manipulierte Trainingsdaten können verstecktes Fehlverhalten in einem
+  Modell verankern, und Modelldateien können Schadcode enthalten [[OWASP-LLM04]](90-anhang.md#quellenverzeichnis).
+  Modelle sollten deshalb nur aus vertrauenswürdigen Quellen stammen.
+
+### Fine-Tuning
+
+Beim Fine-Tuning wird ein bereits trainiertes Modell mit weiteren, meist deutlich
+kleineren Datenmengen nachtrainiert, um es an eine Aufgabe oder einen Stil anzupassen.
+Anders als bei einer Anweisung im Prompt ändert sich dabei das Verhalten des Modells
+dauerhaft.
+
+| Verfahren | Vorgehen | Aufwand |
+|---|---|---|
+| Vollständiges Fine-Tuning | Alle Parameter werden angepasst | Sehr hoher Speicherbedarf |
+| LoRA | Die ursprünglichen Gewichte bleiben unverändert, trainiert werden kleine Zusatzmatrizen | Deutlich geringer [[Hu21]](90-anhang.md#quellenverzeichnis) |
+| QLoRA | Wie LoRA, das Ausgangsmodell ist aber auf 4 Bit quantisiert | Nochmals geringer [[Dettmers23]](90-anhang.md#quellenverzeichnis) |
+
+Das Ergebnis von LoRA (Low-Rank Adaptation) ist ein kleiner **Adapter**, der zusammen
+mit dem Ausgangsmodell verwendet wird. Bei GPT-3 mit 175B war er 35 MB groß, das
+Modell selbst 350 GB [[Hu21]](90-anhang.md#quellenverzeichnis). Für ein Modell können daher mehrere Adapter
+vorgehalten werden.
+
+Mit QLoRA wird Fine-Tuning auch auf einzelnen Grafikkarten möglich: Ein Modell mit 33B
+ließ sich auf einer Karte mit 24 GB in weniger als zwölf Stunden anpassen, eines mit
+65B auf einer Karte mit 48 GB [[Dettmers23]](90-anhang.md#quellenverzeichnis). Für Apple Silicon unterstützt MLX beide
+Verfahren. Die Dokumentation nennt als Beispiel ein 7B-Modell auf einem Gerät mit
+32 GB [[MLX-LoRA]](90-anhang.md#quellenverzeichnis).
+
+Entscheidend sind gute Trainingsdaten. Zusätzlich werden getrennte Testdaten benötigt,
+um zu prüfen, ob das angepasste Modell tatsächlich besser geworden ist. Vertrauliche
+Inhalte sollten nur bewusst verwendet werden, weil das Modell sie später wiedergeben
+kann und sie sich nicht einfach wieder entfernen lassen.
+
+### Retrieval-Augmented Generation
+
+Bei Retrieval-Augmented Generation (RAG) sucht die Anwendung vor der Antwort passende
+Textstellen in einer Wissensquelle und gibt sie dem Modell als Teil der Eingabe mit
+[[Lewis20]](90-anhang.md#quellenverzeichnis). Das Modell selbst bleibt unverändert.
+
+Eine einfache RAG-Anwendung arbeitet in drei Schritten [[Gao23]](90-anhang.md#quellenverzeichnis):
+
+1. **Indexierung:** Dokumente werden in Text umgewandelt und in Abschnitte zerlegt. Ein
+   Embedding-Modell berechnet für jeden Abschnitt einen Vektor, der in einer
+   Vektordatenbank gespeichert wird.
+2. **Suche:** Auch die Frage wird in einen Vektor umgerechnet. Gesucht werden die
+   Abschnitte, deren Vektoren ihm am ähnlichsten sind.
+3. **Generierung:** Das Sprachmodell erhält die Frage zusammen mit den gefundenen
+   Abschnitten und formuliert daraus eine Antwort.
+
+Ein **Embedding** ist die Darstellung eines Textes als Zahlenvektor. Texte mit
+ähnlicher Bedeutung erhalten ähnliche Vektoren. Dadurch werden auch Stellen gefunden,
+die andere Wörter als die Frage verwenden. Embedding-Modelle können ebenfalls lokal
+laufen, zum Beispiel über Ollama [[Ollama-Embeddings]](90-anhang.md#quellenverzeichnis).
+
+RAG hat mehrere Vorteile: Dokumente lassen sich jederzeit austauschen, ohne das Modell
+neu zu trainieren, und die Anwendung kann die verwendeten Textstellen anzeigen.
+Falsche Antworten werden seltener, aber nicht ausgeschlossen. Die Suche kann
+unpassende Abschnitte liefern oder wichtige übersehen, und das Modell kann trotzdem
+Inhalte erfinden [[Gao23]](90-anhang.md#quellenverzeichnis). Außerdem belegen die gefundenen Abschnitte Platz im
+Kontextfenster und verlängern die Prompt-Verarbeitung.
+
+Für die Sicherheit sind zwei Punkte wichtig [[OWASP-LLM08]](90-anhang.md#quellenverzeichnis):
+
+- Die Suche muss Zugriffsrechte berücksichtigen. Sonst kann ein Benutzer über das
+  Modell Inhalte abrufen, die er nicht sehen darf. Auch die Vektoren sind
+  schützenswert, weil sich daraus Teile der Texte rekonstruieren lassen.
+- Dokumente können versteckte Anweisungen enthalten. RAG ist damit ein möglicher Weg
+  für [Prompt Injection](#prompt-injection-und-vertrauensgrenzen).
+
+### Prompt, RAG oder Fine-Tuning?
+
+| Kriterium | Prompt | RAG | Fine-Tuning |
+|---|---|---|---|
+| Geeignet für | Einzelne Aufgaben und klare Vorgaben | Eigene oder veränderliche Informationen | Festen Stil, festes Format, wiederkehrende Spezialaufgaben |
+| Modell wird verändert | Nein | Nein | Ja, direkt oder durch einen Adapter |
+| Neue Informationen | Im Prompt ergänzen | Dokumente austauschen | Erneut trainieren |
+| Quellen anzeigen | Nur für mitgegebene Texte | Möglich | Nicht ohne Weiteres |
+| Aufwand | Gering | Mittel | Hoch |
+
+Für neues Faktenwissen ist Fine-Tuning meist nicht die erste Wahl. In einer
+Vergleichsstudie schnitt RAG dabei durchgehend besser ab als unüberwachtes
+Fine-Tuning, also ein Weitertrainieren mit reinen Texten ohne Musterantworten [[Ovadia23]](90-anhang.md#quellenverzeichnis). Beide Verfahren lassen sich auch kombinieren.
+Sinnvoll ist es, mit einem guten Prompt zu beginnen, bei fehlendem Wissen RAG zu
+ergänzen und Fine-Tuning erst zu erwägen, wenn das Verhalten des Modells danach noch
+nicht passt.
+
 ## Agenten
 
 ### Was ist ein Agent?
@@ -171,6 +297,53 @@ unabhängig prüfen und gegebenenfalls eine menschliche Freigabe verlangen
 | Dateien verändern | Nicht ohne bereitgestellte Schnittstelle | Möglich, wenn ein Schreibwerkzeug freigegeben ist |
 | Shell-Befehle ausführen | Nicht allein | Möglich, wenn ein entsprechendes Werkzeug vorhanden ist |
 | Berechtigungen erzwingen | Nicht Aufgabe des Modells | Muss durch umgebende Software und Betriebssystem erfolgen |
+
+### Model Context Protocol
+
+Das Model Context Protocol (MCP) ist ein offenes Protokoll, über das Anwendungen mit
+Sprachmodellen an Datenquellen und Werkzeuge angebunden werden [[MCP-Spec]](90-anhang.md#quellenverzeichnis). Ohne
+gemeinsamen Standard benötigt jede Anwendung für jedes Werkzeug eine eigene
+Anbindung. Mit MCP kann derselbe Server von verschiedenen Anwendungen genutzt werden.
+
+Beteiligt sind drei Rollen [[MCP-Architektur]](90-anhang.md#quellenverzeichnis):
+
+| Rolle | Aufgabe |
+|---|---|
+| MCP-Host | KI-Anwendung, zum Beispiel ein Agent oder eine Entwicklungsumgebung |
+| MCP-Client | Teil des Hosts, der die Verbindung zu genau einem Server hält |
+| MCP-Server | Programm, das Daten oder Funktionen bereitstellt |
+
+Der MCP-Host ist nicht mit dem Host dieser Arbeit zu verwechseln, also dem Rechner, auf
+dem die LLM-Laufzeit arbeitet.
+
+Ein Server kann drei Arten von Funktionen anbieten [[MCP-Architektur]](90-anhang.md#quellenverzeichnis):
+
+- **Tools:** ausführbare Funktionen, etwa Dateioperationen oder Datenbankabfragen;
+- **Resources:** Daten, die als Kontext dienen, etwa Dateiinhalte;
+- **Prompts:** wiederverwendbare Vorlagen für Eingaben.
+
+Das Modell spricht nicht selbst mit dem Server. Die Anwendung fragt die verfügbaren
+Tools ab und beschreibt sie dem Modell. Schlägt das Modell einen Aufruf vor, führt die
+Anwendung ihn über den MCP-Client aus und gibt das Ergebnis an das Modell zurück.
+
+Lokale Server werden meist als Prozess auf demselben Gerät gestartet und über die
+Standardein- und -ausgabe angesprochen (stdio). Entfernte Server sind über HTTP
+erreichbar (Streamable HTTP) [[MCP-Architektur]](90-anhang.md#quellenverzeichnis).
+
+MCP regelt die Verbindung, aber nicht die Sicherheit. Laut Spezifikation muss die
+Anwendung vor jedem Tool-Aufruf die Zustimmung des Benutzers einholen. Das Protokoll selbst kann das
+jedoch nicht erzwingen [[MCP-Spec]](90-anhang.md#quellenverzeichnis). Für diese Arbeit ist besonders wichtig:
+
+- Ein lokaler MCP-Server ist ein Programm, das mit den Rechten der startenden
+  Anwendung läuft. Er sollte nur aus vertrauenswürdiger Quelle stammen und in einer
+  Sandbox mit minimalen Rechten laufen [[MCP-Sicherheit]](90-anhang.md#quellenverzeichnis).
+- Beschreibungen der Tools gelten als nicht vertrauenswürdig, wenn sie nicht von einem
+  vertrauenswürdigen Server kommen [[MCP-Spec]](90-anhang.md#quellenverzeichnis). Auch zurückgelieferte Inhalte können
+  eine [Prompt Injection](#prompt-injection-und-vertrauensgrenzen) enthalten.
+
+RAG und MCP schließen sich nicht aus: RAG beschreibt, wie ein Modell passende
+Informationen erhält, MCP, wie Anwendungen an Daten und Werkzeuge angebunden werden.
+Eine Dokumentensuche kann deshalb auch als MCP-Server bereitgestellt werden.
 
 ### Prompt Injection und Vertrauensgrenzen
 

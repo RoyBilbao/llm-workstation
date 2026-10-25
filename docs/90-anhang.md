@@ -44,20 +44,27 @@ Fähigkeiten des Speichersystems ab.
 |---|---|
 | Agent | Anwendung, die ein Modell mit Werkzeugen und Aktionen verbindet |
 | API | Programmierschnittstelle zur Kommunikation zwischen Softwarekomponenten |
+| Basismodell | Modell nach dem Vortraining, noch nicht auf das Befolgen von Anweisungen trainiert |
 | Container | Isolierte Ausführungsumgebung für Anwendungen, die typischerweise den Kernel des Host-Systems teilt |
+| Embedding | Darstellung eines Textes als Zahlenvektor, mit der sich Ähnlichkeit berechnen lässt |
+| Fine-Tuning | Weiteres Training eines vorhandenen Modells für eine Aufgabe oder einen Stil |
 | Geringste Rechte (Least Privilege) | Prinzip, nach dem ein Benutzer oder Prozess nur die minimal notwendigen Rechte erhält |
 | Host | System, auf dem die LLM-Laufzeit arbeitet |
 | Inferenz | Anwendung eines trainierten Modells auf eine Eingabe |
 | Kontextfenster | Anzahl der Token, die ein Modell gleichzeitig berücksichtigen kann |
 | KV-Cache | Speicher für Zwischenergebnisse bereits verarbeiteter Token |
 | LLM | Large Language Model; großes Sprachmodell |
+| LoRA | Low-Rank Adaptation; Fine-Tuning über kleine Zusatzmatrizen statt über alle Gewichte |
+| MCP | Model Context Protocol; offenes Protokoll zur Anbindung von Daten und Werkzeugen |
 | MoE | Mixture of Experts; Modellarchitektur, die je Token nur einen Teil der Gewichte nutzt |
 | Parameter | Im Training gelernte Zahlenwerte eines Modells, auch Gewichte genannt |
 | Prompt Injection | Manipulation eines Modells durch speziell formulierte Eingaben oder Inhalte |
 | Quantisierung | Speicherung der Gewichte mit geringerer Genauigkeit |
+| RAG | Retrieval-Augmented Generation; Antworten mit zuvor gesuchten Textstellen |
 | Sandbox | Technisch eingeschränkte Ausführungsumgebung |
 | SSH | Verschlüsseltes Protokoll für Fernzugriff und Administration |
 | Token | Kleinste Texteinheit, die ein Sprachmodell verarbeitet |
+| Training | Schrittweise Anpassung der Parameter anhand von Daten |
 | Unified Memory | Gemeinsam von CPU und GPU genutzter Speicher |
 | VM | Virtuelle Maschine mit eigenem Gastbetriebssystem |
 | VRAM | Eigener Speicher einer Grafikkarte |
@@ -70,9 +77,15 @@ Version abzugleichen.
 
 ### Wissenschaftliche Veröffentlichungen
 
+- **[Dettmers23]** T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer: *QLoRA:
+  Efficient Finetuning of Quantized LLMs.* 2023. <https://arxiv.org/abs/2305.14314>
+- **[Gao23]** Y. Gao u. a.: *Retrieval-Augmented Generation for Large Language Models:
+  A Survey.* 2023. <https://arxiv.org/abs/2312.10997>
 - **[Greshake23]** K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, M. Fritz:
   *Not what you've signed up for: Compromising Real-World LLM-Integrated Applications
   with Indirect Prompt Injection.* 2023. <https://arxiv.org/abs/2302.12173>
+- **[Hu21]** E. J. Hu u. a.: *LoRA: Low-Rank Adaptation of Large Language Models.*
+  2021. <https://arxiv.org/abs/2106.09685>
 - **[Jiang24]** A. Q. Jiang u. a.: *Mixtral of Experts.* 2024.
   <https://arxiv.org/abs/2401.04088>
 - **[Kurt26]** U. Kurt: *Which Quantization Should I Use? A Unified Evaluation of
@@ -83,6 +96,14 @@ Version abzugleichen.
 - **[Leviathan23]** Y. Leviathan, M. Kalman, Y. Matias: *Fast Inference from
   Transformers via Speculative Decoding.* ICML 2023.
   <https://arxiv.org/abs/2211.17192>
+- **[Lewis20]** P. Lewis u. a.: *Retrieval-Augmented Generation for Knowledge-Intensive
+  NLP Tasks.* 2020. <https://arxiv.org/abs/2005.11401>
+- **[Llama3]** A. Grattafiori u. a.: *The Llama 3 Herd of Models.* 2024.
+  <https://arxiv.org/abs/2407.21783>
+- **[Ouyang22]** L. Ouyang u. a.: *Training language models to follow instructions with
+  human feedback.* 2022. <https://arxiv.org/abs/2203.02155>
+- **[Ovadia23]** O. Ovadia, M. Brief, M. Mishaeli, O. Elisha: *Fine-Tuning or Retrieval?
+  Comparing Knowledge Injection in LLMs.* 2023. <https://arxiv.org/abs/2312.05934>
 - **[Wang23]** L. Wang u. a.: *A Survey on Large Language Model based Autonomous
   Agents.* 2023. <https://arxiv.org/abs/2308.11432>
 - **[Wang25]** H. Wang u. a.: *A Systematic Characterization of LLM Inference on GPUs.*
@@ -94,6 +115,8 @@ Version abzugleichen.
 
 ### Sicherheit
 
+- **[MCP-Sicherheit]** Model Context Protocol: *Security Best Practices.*
+  <https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices>
 - **[NIST-125]** K. Scarfone, M. Souppaya, P. Hoffman: *Guide to Security for Full
   Virtualization Technologies.* NIST SP 800-125, 2011.
   <https://doi.org/10.6028/NIST.SP.800-125>
@@ -103,10 +126,14 @@ Version abzugleichen.
   <https://csrc.nist.gov/glossary/term/least_privilege>
 - **[OWASP-LLM01]** OWASP: *LLM01:2025 Prompt Injection.*
   <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>
+- **[OWASP-LLM04]** OWASP: *LLM04:2025 Data and Model Poisoning.*
+  <https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/>
 - **[OWASP-LLM06]** OWASP: *LLM06:2025 Excessive Agency.*
   <https://genai.owasp.org/llmrisk/llm062025-excessive-agency/>
 - **[OWASP-LLM07]** OWASP: *LLM07:2025 System Prompt Leakage.*
   <https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/>
+- **[OWASP-LLM08]** OWASP: *LLM08:2025 Vector and Embedding Weaknesses.*
+  <https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/>
 
 ### Apple
 
@@ -143,14 +170,22 @@ Version abzugleichen.
   <https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md>
 - **[Llama-Quantize]** llama.cpp: *quantize.*
   <https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md>
+- **[MCP-Architektur]** Model Context Protocol: *Architecture overview.*
+  <https://modelcontextprotocol.io/docs/learn/architecture>
+- **[MCP-Spec]** Model Context Protocol: *Specification.*
+  <https://modelcontextprotocol.io/specification/latest>
 - **[MLX]** Apple: *MLX: Unified Memory.*
   <https://ml-explore.github.io/mlx/build/html/usage/unified_memory.html>
+- **[MLX-LoRA]** Apple: *MLX LM: Fine-Tuning with LoRA or QLoRA.*
+  <https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md>
 - **[NVIDIA-GPU]** NVIDIA: *Compare GeForce Graphics Cards.*
   <https://www.nvidia.com/en-us/geforce/graphics-cards/compare/>
 - **[NVIDIA-Metriken]** NVIDIA: *NIM LLM Benchmarking: Metrics.*
   <https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html>
 - **[Ollama-Auth]** Ollama: *Authentication.*
   <https://docs.ollama.com/api/authentication>
+- **[Ollama-Embeddings]** Ollama: *Embeddings.*
+  <https://docs.ollama.com/capabilities/embeddings>
 - **[Ollama-FAQ]** Ollama: *Local FAQ.* <https://docs.ollama.com/faq>
 - **[Ollama-GPU]** Ollama: *Hardware support.* <https://docs.ollama.com/gpu>
 - **[OpenWebUI]** Open WebUI: *Hardening Open WebUI.*
