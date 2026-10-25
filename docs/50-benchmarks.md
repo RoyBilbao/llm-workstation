@@ -23,6 +23,12 @@ der maximale Durchsatz eines Serversystems.
 | Leistungsaufnahme | W | Verbrauch im Leerlauf und unter Last |
 | Energie pro Token | J/Token | Effizienz der Generierung |
 
+Die Zeit bis zum ersten Token reicht vom Absenden der Anfrage bis zum Empfang des
+ersten Tokens. Sie enthält auch Wartezeiten und Netzwerklaufzeit und steigt mit der
+Länge des Prompts [[NVIDIA-Metriken]](90-anhang.md#quellenverzeichnis). Deshalb wird angegeben, ob auf dem Host oder über
+das Netzwerk gemessen wurde. Prompt-Verarbeitung und Generierung werden getrennt
+gemessen, wie es auch das Werkzeug `llama-bench` vorsieht [[Llama-Bench]](90-anhang.md#quellenverzeichnis).
+
 Geschwindigkeit sagt nichts über die Qualität der Antworten aus. Die Eignung für
 konkrete Aufgaben wird gesondert anhand der
 [Anwendungsfälle](03-architektur.md#anwendungsfälle) bewertet.
@@ -35,7 +41,11 @@ Für einen fairen Vergleich gelten folgende Regeln:
 - gleiche Prompts, Kontextlängen und Ausgabelängen;
 - gleiche Einstellungen für die Textgenerierung;
 - keine anderen rechenintensiven Programme während der Messung;
-- mehrere Durchläufe, angegeben werden Median und Streuung;
+- mehrere Durchläufe, angegeben werden Median und Streuung; liefert ein Werkzeug wie
+  `llama-bench` standardmäßig Mittelwert und Standardabweichung [[Llama-Bench]](90-anhang.md#quellenverzeichnis), werden
+  die Einzelwerte ausgewertet;
+- Leistungsaufnahme an der Steckdose messen, damit die Verluste des Netzteils enthalten
+  sind;
 - Messung mit kaltem und mit bereits geladenem Modell getrennt ausweisen;
 - Zwischenspeicherung von Prompts berücksichtigen oder abschalten.
 

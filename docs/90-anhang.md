@@ -64,15 +64,96 @@ Fähigkeiten des Speichersystems ab.
 
 ## Quellenverzeichnis
 
-Das Quellenverzeichnis wird während der technischen Ausarbeitung ergänzt. Vorrangig
-sollen offizielle Dokumentationen verwendet werden.
+Für Betriebssysteme und Software werden vorrangig offizielle Dokumentationen verwendet.
+Diese Seiten werden laufend geändert und sind vor der Umsetzung mit der installierten
+Version abzugleichen.
 
-Vorgesehene Quellenbereiche:
+### Wissenschaftliche Veröffentlichungen
 
-- Apple Platform Security und macOS-Benutzerhandbuch;
-- Apple-Dokumentation zu FileVault, Firewall und entfernter Anmeldung;
-- Dokumentation der ausgewählten LLM-Laufzeit;
-- Dokumentation von Open WebUI;
-- Dokumentation der eingesetzten Virtualisierungslösung und Linux-Distribution;
-- Dokumentation der eingesetzten Agenten- und Werkzeugkomponenten;
-- Veröffentlichungen zu Quantisierung und Inferenzleistung.
+- **[Greshake23]** K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, M. Fritz:
+  *Not what you've signed up for: Compromising Real-World LLM-Integrated Applications
+  with Indirect Prompt Injection.* 2023. <https://arxiv.org/abs/2302.12173>
+- **[Jiang24]** A. Q. Jiang u. a.: *Mixtral of Experts.* 2024.
+  <https://arxiv.org/abs/2401.04088>
+- **[Kurt26]** U. Kurt: *Which Quantization Should I Use? A Unified Evaluation of
+  llama.cpp Quantization on Llama-3.1-8B-Instruct.* 2026.
+  <https://arxiv.org/abs/2601.14277>
+- **[Kwon23]** W. Kwon u. a.: *Efficient Memory Management for Large Language Model
+  Serving with PagedAttention.* SOSP 2023. <https://arxiv.org/abs/2309.06180>
+- **[Leviathan23]** Y. Leviathan, M. Kalman, Y. Matias: *Fast Inference from
+  Transformers via Speculative Decoding.* ICML 2023.
+  <https://arxiv.org/abs/2211.17192>
+- **[Wang23]** L. Wang u. a.: *A Survey on Large Language Model based Autonomous
+  Agents.* 2023. <https://arxiv.org/abs/2308.11432>
+- **[Wang25]** H. Wang u. a.: *A Systematic Characterization of LLM Inference on GPUs.*
+  2025. <https://arxiv.org/abs/2512.01644>
+- **[Yuan24]** Z. Yuan u. a.: *LLM Inference Unveiled: Survey and Roofline Model
+  Insights.* 2024. <https://arxiv.org/abs/2402.16363>
+- **[Zhao23]** W. X. Zhao u. a.: *A Survey of Large Language Models.* 2023.
+  <https://arxiv.org/abs/2303.18223>
+
+### Sicherheit
+
+- **[NIST-125]** K. Scarfone, M. Souppaya, P. Hoffman: *Guide to Security for Full
+  Virtualization Technologies.* NIST SP 800-125, 2011.
+  <https://doi.org/10.6028/NIST.SP.800-125>
+- **[NIST-190]** M. Souppaya, J. Morello, K. Scarfone: *Application Container Security
+  Guide.* NIST SP 800-190, 2017. <https://doi.org/10.6028/NIST.SP.800-190>
+- **[NIST-LP]** NIST: *Glossary: least privilege.*
+  <https://csrc.nist.gov/glossary/term/least_privilege>
+- **[OWASP-LLM01]** OWASP: *LLM01:2025 Prompt Injection.*
+  <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>
+- **[OWASP-LLM06]** OWASP: *LLM06:2025 Excessive Agency.*
+  <https://genai.owasp.org/llmrisk/llm062025-excessive-agency/>
+- **[OWASP-LLM07]** OWASP: *LLM07:2025 System Prompt Leakage.*
+  <https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/>
+
+### Apple
+
+- **[Apple-ACL]** Apple: *File System Programming Guide: File System Basics* (Archiv).
+  <https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html>
+- **[Apple-Dateien]** Apple: *Controlling app access to files in macOS.* Apple Platform
+  Security. <https://support.apple.com/guide/security/secddd1d86a6/web>
+- **[Apple-Energie]** Apple: *Mac mini power consumption and thermal output (BTU)
+  information.* <https://support.apple.com/en-us/103253>
+- **[Apple-FileVault]** Apple: *Managing FileVault in macOS.* Apple Platform Security.
+  <https://support.apple.com/guide/security/sec8447f5049/web>
+- **[Apple-Firewall]** Apple: *Block connections to your Mac with a firewall.*
+  <https://support.apple.com/guide/mac-help/mh34041/mac>
+- **[Apple-Metal]** Apple: *recommendedMaxWorkingSetSize.* Metal-Dokumentation.
+  <https://developer.apple.com/documentation/metal/mtldevice/recommendedmaxworkingsetsize>
+- **[Apple-Mini]** Apple: *Mac mini (M6 or M5 Pro) – Tech Specs.*
+  <https://support.apple.com/en-us/128108>
+- **[Apple-Sandbox]** Apple: *Protecting user data with App Sandbox.*
+  <https://developer.apple.com/documentation/security/protecting-user-data-with-app-sandbox>
+- **[Apple-SSH]** Apple: *Allow a remote computer to access your Mac.*
+  <https://support.apple.com/guide/mac-help/mchlp1066/mac>
+- **[Apple-SSH-FV]** Apple: *apple_ssh_and_filevault(7).* Handbuchseite in macOS,
+  aufrufbar mit `man apple_ssh_and_filevault`; hier gelesen als Kopie unter
+  <https://keith.github.io/xcode-man-pages/apple_ssh_and_filevault.7.html>
+- **[Apple-SSV]** Apple: *Signed system volume security.* Apple Platform Security.
+  <https://support.apple.com/guide/security/secd698747c9/web>
+
+### Software und Hardware
+
+- **[Docker-VMM]** Docker: *Virtual Machine Manager.*
+  <https://docs.docker.com/desktop/features/vmm/>
+- **[Homebrew]** Homebrew: *Installation.* <https://docs.brew.sh/Installation>
+- **[Llama-Bench]** llama.cpp: *llama-bench.*
+  <https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md>
+- **[Llama-Quantize]** llama.cpp: *quantize.*
+  <https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md>
+- **[MLX]** Apple: *MLX: Unified Memory.*
+  <https://ml-explore.github.io/mlx/build/html/usage/unified_memory.html>
+- **[NVIDIA-GPU]** NVIDIA: *Compare GeForce Graphics Cards.*
+  <https://www.nvidia.com/en-us/geforce/graphics-cards/compare/>
+- **[NVIDIA-Metriken]** NVIDIA: *NIM LLM Benchmarking: Metrics.*
+  <https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html>
+- **[Ollama-Auth]** Ollama: *Authentication.*
+  <https://docs.ollama.com/api/authentication>
+- **[Ollama-FAQ]** Ollama: *Local FAQ.* <https://docs.ollama.com/faq>
+- **[Ollama-GPU]** Ollama: *Hardware support.* <https://docs.ollama.com/gpu>
+- **[OpenWebUI]** Open WebUI: *Hardening Open WebUI.*
+  <https://docs.openwebui.com/getting-started/advanced-topics/hardening/>
+- **[UTM-Netzwerk]** UTM: *Network.*
+  <https://docs.getutm.app/settings-qemu/devices/network/network/>

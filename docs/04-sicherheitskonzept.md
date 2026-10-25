@@ -7,17 +7,17 @@ bestimmten Betriebssystem umgesetzt werden, beschreiben die jeweiligen
 ## Leitlinien
 
 1. **Geringste Rechte:** Jeder Benutzer und Dienst erhält nur die für seine
-   Aufgabe erforderlichen Rechte.
+   Aufgabe erforderlichen Rechte [[NIST-LP]](90-anhang.md#quellenverzeichnis).
 2. **Rollentrennung:** Administration, persönliche Nutzung und KI-Dienste werden
    voneinander getrennt.
 3. **Technische statt promptbasierte Sicherheit:** Modellinstruktionen ersetzen
-   keine Betriebssystem- und Netzwerkberechtigungen.
+   keine Betriebssystem- und Netzwerkberechtigungen [[OWASP-LLM07]](90-anhang.md#quellenverzeichnis).
 4. **Kein pauschaler Datenzugriff:** KI-Dienste erhalten keinen uneingeschränkten
    Zugriff auf Benutzerverzeichnisse oder externe Speicher.
 5. **Werkzeugkontrolle:** Datei- und Shell-Aktionen laufen über eine kontrollierte
    Schicht.
 6. **Freigabe vor riskanten Aktionen:** Schreib-, Verschiebe- und Löschoperationen
-   benötigen zunächst eine ausdrückliche Freigabe.
+   benötigen zunächst eine ausdrückliche Freigabe [[OWASP-LLM06]](90-anhang.md#quellenverzeichnis).
 7. **Keine Internet-Exposition:** Verwaltungs- und Modell-APIs werden nicht ins
    Internet veröffentlicht.
 8. **Nachvollziehbarkeit:** Relevante Aktionen und Konfigurationsänderungen werden
@@ -69,7 +69,10 @@ gelten folgende Regeln:
 
 ## API-Zugriff
 
-Die Modell-API wird nicht ungeschützt im gesamten Netzwerk veröffentlicht. Der
+Die Modell-API wird nicht ungeschützt im gesamten Netzwerk veröffentlicht. Das ist
+nötig, weil lokale Laufzeiten nicht immer eine Anmeldung verlangen: Die lokale API von
+Ollama kommt zum Beispiel ohne Authentifizierung aus [[Ollama-Auth]](90-anhang.md#quellenverzeichnis). Wer sie über das
+Netzwerk erreicht, kann sie benutzen. Der
 Zugriff wird auf die tatsächlich benötigten Komponenten begrenzt. Die Agenten-VM
 soll vom Host nur den erforderlichen Endpunkt der LLM-Laufzeit erreichen können.
 
@@ -101,7 +104,8 @@ Die konkrete Methode wird nach einer Sicherheits- und Praxisevaluierung ausgewä
 
 Eine VM ist eine zusätzliche Sicherheitsgrenze, aber keine absolute Garantie.
 Gemeinsam genutzte Ordner, Netzwerkverbindungen, Zwischenablage, Geräteweitergabe
-und die Virtualisierungssoftware selbst können neue Angriffsflächen darstellen. Die
+und die Virtualisierungssoftware selbst können neue Angriffsflächen darstellen
+[[NIST-125]](90-anhang.md#quellenverzeichnis). Die
 VM wird deshalb möglichst minimal konfiguriert und erhält nur die notwendigen
 Ressourcen und Schnittstellen.
 

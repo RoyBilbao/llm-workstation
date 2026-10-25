@@ -118,7 +118,11 @@ sind:
 - Rechte der Webanwendung.
 
 Die Weboberfläche ist nicht mit der Agenten-Sandbox gleichzusetzen. Eine
-Chat-Oberfläche darf nicht automatisch weitreichende Werkzeuge erhalten.
+Chat-Oberfläche darf nicht automatisch weitreichende Werkzeuge erhalten. Bei
+Open WebUI ist das besonders wichtig: Dort führen sogenannte Tools und Functions
+beliebigen Python-Code mit den Rechten des Serverprozesses aus [[OpenWebUI]](90-anhang.md#quellenverzeichnis). Sie
+gehören deshalb nicht in die erste Ausbaustufe, weil sie die Trennung von Inferenz
+und Aktion umgehen würden.
 
 ## Arbeitsbereich
 

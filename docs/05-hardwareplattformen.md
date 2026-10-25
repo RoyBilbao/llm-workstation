@@ -25,6 +25,18 @@ kann. Die Aussagen sind allgemeine Erwartungen. Messwerte folgen im Kapitel
 | Typische Stärke | Größere Modelle bei geringer Leistungsaufnahme | Niedrige Einstiegskosten | Hohe Geschwindigkeit, solange das Modell in den VRAM passt |
 | Status in dieser Arbeit | Geplant, siehe [Mac mini](31-umsetzung-mac-mini.md) | Mögliche Erweiterung | Mögliche Erweiterung |
 
+Wie unterschiedlich Kapazität und Bandbreite ausfallen, zeigen zwei Beispiele aus den
+Herstellerangaben:
+
+| Merkmal | Mac mini mit M5 Pro | GeForce RTX 5090 |
+|---|---|---|
+| Speicher | 24 bis 64 GB Unified Memory | 32 GB VRAM |
+| Speicherbandbreite | 307 GB/s | 1792 GB/s |
+| Quelle | [[Apple-Mini]](90-anhang.md#quellenverzeichnis) | [[NVIDIA-GPU]](90-anhang.md#quellenverzeichnis) |
+
+Der Mac mini kann also größere Modelle vollständig im Speicher halten, die Grafikkarte
+liest ihren Speicher dafür fast sechsmal so schnell.
+
 PCs mit integrierter Grafik und gemeinsam genutztem, breit angebundenem Speicher
 liegen zwischen diesen Gruppen und werden bei Bedarf gesondert betrachtet.
 

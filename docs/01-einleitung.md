@@ -58,6 +58,12 @@ Die Arbeit führt vom Allgemeinen zum Konkreten:
 6. Das [Fazit](80-fazit.md) bewertet die Ergebnisse, der
    [Anhang](90-anhang.md) enthält ergänzendes Material.
 
+## Quellenangaben
+
+Belege stehen in eckigen Klammern, zum Beispiel [[Kwon23]](90-anhang.md#quellenverzeichnis), und führen zum
+[Quellenverzeichnis](90-anhang.md#quellenverzeichnis). Aussagen ohne Beleg sind
+Allgemeinwissen, eigene Überlegungen oder Entscheidungen dieser Arbeit.
+
 ## Statuskennzeichnung
 
 Die Arbeit unterscheidet durchgehend zwischen Planung und Umsetzung:
