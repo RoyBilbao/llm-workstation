@@ -45,6 +45,7 @@ Fähigkeiten des Speichersystems ab.
 | Agent | Anwendung, die ein Modell mit Werkzeugen und Aktionen verbindet |
 | API | Programmierschnittstelle zur Kommunikation zwischen Softwarekomponenten |
 | Basismodell | Modell nach dem Vortraining, noch nicht auf das Befolgen von Anweisungen trainiert |
+| Client | Programm oder Gerät, das Anfragen an einen Server stellt |
 | CLI | Command Line Interface; Bedienung eines Programms über die Kommandozeile |
 | Container | Isolierte Ausführungsumgebung für Anwendungen, die typischerweise den Kernel des Host-Systems teilt |
 | Embedding | Darstellung eines Textes als Zahlenvektor, mit der sich Ähnlichkeit berechnen lässt |
@@ -58,18 +59,22 @@ Fähigkeiten des Speichersystems ab.
 | LLM | Large Language Model; großes Sprachmodell |
 | LoRA | Low-Rank Adaptation; Fine-Tuning über kleine Zusatzmatrizen statt über alle Gewichte |
 | MCP | Model Context Protocol; offenes Protokoll zur Anbindung von Daten und Werkzeugen |
+| Modelllaufzeit | Programm, das Modelle lädt, ausführt und über eine Schnittstelle bereitstellt, zum Beispiel Ollama |
 | MoE | Mixture of Experts; Modellarchitektur, die je Token nur einen Teil der Gewichte nutzt |
 | Parameter | Im Training gelernte Zahlenwerte eines Modells, auch Gewichte genannt |
 | Prompt Injection | Manipulation eines Modells durch speziell formulierte Eingaben oder Inhalte |
 | Quantisierung | Speicherung der Gewichte mit geringerer Genauigkeit |
 | RAG | Retrieval-Augmented Generation; Antworten mit zuvor gesuchten Textstellen |
+| RAM | Arbeitsspeicher; schneller Speicher, dessen Inhalt beim Ausschalten verloren geht |
 | Sandbox | Technisch eingeschränkte Ausführungsumgebung |
+| Server | Programm, das auf Anfragen wartet und sie beantwortet; auch der Rechner, auf dem es läuft |
 | SSH | Verschlüsseltes Protokoll für Fernzugriff und Administration |
 | Token | Kleinste Texteinheit, die ein Sprachmodell verarbeitet |
 | Training | Schrittweise Anpassung der Parameter anhand von Daten |
 | Unified Memory | Gemeinsam von CPU und GPU genutzter Speicher |
 | VM | Virtuelle Maschine mit eigenem Gastbetriebssystem |
 | VRAM | Eigener Speicher einer Grafikkarte |
+| Werkzeugaufruf (Tool Calling) | Strukturierter Wunsch eines Modells, eine Funktion auszuführen; die Ausführung übernimmt die Anwendung |
 | WSL | Windows-Subsystem für Linux; Linux-Umgebung unter Windows |
 
 ## Quellenverzeichnis
@@ -227,6 +232,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[NVIDIA-Metriken]** NVIDIA: *NIM LLM Benchmarking: Metrics.*
   <https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html>
   (abgerufen am 14.12.2026)
+- **[Ollama-API]** Ollama: *API: Introduction.*
+  <https://docs.ollama.com/api/introduction> (abgerufen am 14.12.2026)
 - **[Ollama-Auth]** Ollama: *Authentication.*
   <https://docs.ollama.com/api/authentication> (abgerufen am 14.12.2026)
 - **[Ollama-Embeddings]** Ollama: *Embeddings.*
@@ -235,6 +242,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   (abgerufen am 14.12.2026)
 - **[Ollama-GPU]** Ollama: *Hardware support.* <https://docs.ollama.com/gpu>
   (abgerufen am 14.12.2026)
+- **[Ollama-Tools]** Ollama: *Tool calling.*
+  <https://docs.ollama.com/capabilities/tool-calling> (abgerufen am 14.12.2026)
 - **[OpenWebUI]** Open WebUI: *Hardening Open WebUI.*
   <https://docs.openwebui.com/getting-started/advanced-topics/hardening/>
   (abgerufen am 14.12.2026)

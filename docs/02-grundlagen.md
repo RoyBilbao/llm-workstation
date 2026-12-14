@@ -48,6 +48,110 @@ Die Inferenz besteht aus zwei Phasen [[Yuan24]](90-anhang.md#quellenverzeichnis)
 Die Zuordnung ist nicht starr: Bei sehr kurzen Eingaben kann auch die
 Prompt-Verarbeitung durch die Speicherbandbreite begrenzt sein [[Yuan24]](90-anhang.md#quellenverzeichnis).
 
+### Von der Eingabe zur Antwort
+
+Ein trainiertes Modell ist zunächst nur eine große Datei voller Zahlen, ergänzt um
+Angaben zu seinem Aufbau und seinem Wortschatz. Erst die Modelllaufzeit rechnet mit
+diesen Zahlen. Der folgende Ablauf zeigt, was bei der Frage „Was ist die Hauptstadt von
+Frankreich?“ geschieht:
+
+1. **Anfrage senden:** Eine Anwendung, zum Beispiel ein Chatfenster, schickt den Text an
+   die Laufzeit.
+2. **Modell laden:** Liegt das Modell noch nicht im Arbeitsspeicher, liest die Laufzeit
+   es vom Datenträger ein.
+3. **Text zerlegen:** Die Laufzeit zerlegt die Frage in Token und ersetzt jedes durch
+   eine Nummer, denn das Modell rechnet nur mit Zahlen.
+4. **Rechnen:** Die Nummern werden mit den Gewichten verrechnet. Das Ergebnis ist eine
+   Wahrscheinlichkeit für jedes mögliche nächste Token.
+5. **Token auswählen:** Die Laufzeit wählt ein Token aus und hängt es an den bisherigen
+   Text an. Je nach Einstellung ist das immer das wahrscheinlichste oder eine
+   Zufallsauswahl, bei der wahrscheinliche Token bevorzugt werden [[Zhao26]](90-anhang.md#quellenverzeichnis).
+6. **Wiederholen:** Die Schritte 4 und 5 laufen erneut ab, bis das Modell ein
+   Ende-Zeichen liefert oder eine Längengrenze erreicht ist.
+7. **Antwort ausgeben:** Die Nummern werden wieder in Text umgewandelt. Das geschieht
+   meist schon während der Generierung. Deshalb erscheint die Antwort im Chat nach und
+   nach.
+
+Nach Schritt 4 könnte das Ergebnis vereinfacht so aussehen. Die Werte sind erfunden:
+
+| Mögliches nächstes Token | Wahrscheinlichkeit |
+|---|---|
+| Paris | 92 % |
+| Die | 5 % |
+| Frankreich | 1 % |
+| Alle übrigen zusammen | 2 % |
+
+Das Modell schlägt die Antwort also nicht in einer Datenbank nach. Es berechnet, welche
+Fortsetzung nach seinem Training am wahrscheinlichsten ist. Deshalb kann eine Antwort
+überzeugend klingen und trotzdem falsch sein.
+
+### Warum das Modell im Arbeitsspeicher liegt
+
+Auf dem Datenträger, etwa einer SSD, bleibt das Modell dauerhaft gespeichert. Zum Rechnen
+ist dieser aber zu langsam, weil die Gewichte für jedes einzelne Token erneut gelesen
+werden müssen. Deshalb werden sie vorher in den viel schnelleren Arbeitsspeicher (RAM)
+kopiert, bei einer dedizierten Grafikkarte in deren eigenen Speicher (VRAM).
+
+Ein Rechenbeispiel mit einem Modell von 5 GB und angenommenen Geschwindigkeiten:
+
+| Speicher | Angenommene Geschwindigkeit | Gewichte einmal lesen |
+|---|---|---|
+| SSD | 5 GB/s | 1 Sekunde |
+| Arbeitsspeicher | 100 GB/s | 0,05 Sekunden |
+
+Von der SSD wäre damit höchstens ein Token pro Sekunde möglich, aus dem Arbeitsspeicher
+höchstens 20. Daraus folgt:
+
+- **Einmal laden, oft nutzen:** Das Laden kostet nur beim ersten Mal Zeit. Solange das
+  Modell im Arbeitsspeicher bleibt, entfällt sie bei weiteren Fragen.
+- **Belegter Speicher:** Ein geladenes Modell belegt seinen Platz auch dann, wenn gerade
+  niemand fragt. Laufzeiten können es deshalb nach einer Wartezeit wieder entladen.
+- **Begrenzte Größe:** Das Modell muss zusammen mit Betriebssystem und anderen Programmen
+  in den Speicher passen.
+- **Kein Verlust:** Beim Entladen oder Ausschalten wird nur die Kopie im Arbeitsspeicher
+  entfernt. Die Datei auf dem Datenträger bleibt unverändert.
+
+### Warum die Laufzeit als Server arbeitet
+
+Ein **Server** ist hier kein Gerät, sondern ein Programm, das im Hintergrund auf Anfragen
+wartet und sie beantwortet. Das anfragende Programm heißt **Client**. Beide können auf
+demselben Rechner laufen.
+
+Es ginge auch ohne Server: Ein Programm lädt das Modell, beantwortet eine Frage und
+beendet sich. Dann müsste das Modell aber bei jedem Start neu geladen werden. Ein Server
+hält es im Arbeitsspeicher bereit, und mehrere Anwendungen können dasselbe geladene
+Modell nutzen. Wird der Zugriff im Netzwerk freigegeben, kann die Anwendung auch auf
+einem anderen Gerät laufen als das Modell.
+
+### Wozu dient Ollama?
+
+Ollama ist eine solche Modelllaufzeit und arbeitet als Server. Es führt die beschriebenen
+Schritte vom Laden des Modells bis zur Ausgabe des Textes aus. Im Einzelnen übernimmt es
+vier Aufgaben:
+
+- **Modelle verwalten:** herunterladen, auflisten und löschen;
+- **Modelle ausführen:** in den Arbeits- oder Grafikspeicher laden, dort berechnen und
+  nach einer Wartezeit wieder entladen, standardmäßig nach fünf Minuten [[Ollama-FAQ]](90-anhang.md#quellenverzeichnis);
+- **Schnittstelle bereitstellen:** Andere Programme senden ihre Anfragen an eine
+  lokale HTTP-API, in der Voreinstellung unter `http://localhost:11434/api`. Zusätzlich
+  gibt es Schnittstellen, die mit denen von OpenAI und Anthropic kompatibel sind
+  [[Ollama-API]](90-anhang.md#quellenverzeichnis);
+- **Werkzeugaufrufe weiterreichen:** Ollama übergibt dem Modell die Beschreibung
+  verfügbarer Werkzeuge und liefert dessen Aufrufwünsche an das anfragende Programm
+  zurück [[Ollama-Tools]](90-anhang.md#quellenverzeichnis).
+
+Ollama ist damit weder das Modell noch der Agent, sondern der Dienst dazwischen:
+
+| Baustein | Aufgabe | Beispiele |
+|---|---|---|
+| Anwendung | Anfragen stellen, Ergebnisse anzeigen oder Aktionen ausführen | Open WebUI, Agent, eigenes Skript |
+| Laufzeit | Modell laden, berechnen und über eine API bereitstellen | Ollama, llama.cpp |
+| Modell | Aus der Eingabe eine Ausgabe erzeugen | Llama, Mixtral |
+
+Durch diese Trennung lassen sich die Bausteine einzeln austauschen. Eine Anwendung kann
+mit einem anderen Modell arbeiten, ohne selbst verändert zu werden. Nicht jedes Modell
+beherrscht allerdings Werkzeugaufrufe.
+
 ## Speicherbedarf und Leistung
 
 ### Quantisierung
@@ -287,6 +391,61 @@ Die Bereitstellung eines Werkzeugs bedeutet nicht, dass jede vom Modell
 vorgeschlagene Aktion ausgeführt werden darf. Die Anwendung muss die Aktion
 unabhängig prüfen und gegebenenfalls eine menschliche Freigabe verlangen
 [[OWASP-LLM06]](90-anhang.md#quellenverzeichnis).
+
+### Wie ein Agent arbeitet
+
+Ein LLM kann keine Datei öffnen und keinen Befehl ausführen. Es kann nur Text erzeugen,
+auch in Form eines strukturierten Aufrufwunsches. Die eigentliche Arbeit leistet der
+Agent: ein gewöhnliches Programm, das in einer Schleife mit dem LLM kommuniziert.
+
+1. Der Agent sendet die Aufgabe und eine Beschreibung der verfügbaren Werkzeuge an das
+   LLM.
+2. Das LLM antwortet mit einem fertigen Text oder mit dem Wunsch, ein Werkzeug
+   aufzurufen.
+3. Der Agent prüft den Wunsch und führt ihn aus oder lehnt ihn ab.
+4. Der Agent hängt das Ergebnis an den bisherigen Verlauf an und fragt das LLM erneut.
+5. Die Schleife endet, wenn das LLM keine Werkzeuge mehr anfordert oder der Agent
+   abbricht, zum Beispiel nach einer festgelegten Zahl von Schritten.
+
+Ein vereinfachter Ablauf für die Aufgabe „Fasse `notizen.txt` zusammen“:
+
+```text
+Agent → LLM     Aufgabe: Fasse notizen.txt zusammen. Werkzeug: read_file(path)
+LLM   → Agent   Aufrufwunsch: read_file("notizen.txt")
+Agent           prüft den Pfad und liest die Datei
+Agent → LLM     Ergebnis: Inhalt der Datei
+LLM   → Agent   Antwort: Die Notizen beschreiben ...
+```
+
+Das LLM hat die Datei dabei nie selbst geöffnet. Entscheidend ist der dritte Schritt:
+**Das Modell schlägt vor, das Programm entscheidet und handelt.** Was im Code des Agenten
+nicht vorgesehen ist, kann das Modell nicht auslösen. Eine Regel im Prompt ist dagegen
+nur eine Bitte an das Modell.
+
+Diese Grenze ist nur so eng wie die angebotenen Werkzeuge. Ein Werkzeug, das beliebige
+Shell-Befehle ausführt, gibt praktisch alle Rechte des Agentenprozesses frei. Dann muss
+die Ausführungsumgebung die Grenze setzen.
+
+### Eigener oder fertiger Agent?
+
+Weil ein Agent im Kern aus dieser Schleife besteht, lässt sich ein einfacher Agent mit
+wenigen Werkzeugen selbst schreiben. Er benötigt nur Zugriff auf die API einer
+Modelllaufzeit. Fertige Agenten lösen darüber hinaus Aufgaben, die in der Praxis viel
+Aufwand verursachen:
+
+| Kriterium | Eigener einfacher Agent | Fertiger Agent |
+|---|---|---|
+| Werkzeuge | Nur die selbst eingebauten | Meist Dateien, Shell, Suche und MCP |
+| Reichweite | Klein und vollständig bekannt | Groß, wird durch Einstellungen begrenzt |
+| Lange Aufgaben | Kürzen des Verlaufs muss selbst gelöst werden | Meist vorhanden |
+| Freigaben und Protokoll | Müssen selbst gebaut werden | Meist vorhanden |
+| Fehlerhafte Modellantworten | Müssen selbst behandelt werden | Meist behandelt |
+| Geeignet für | Lernen und feste, kleine Aufgaben | Softwareentwicklung und offene Aufgaben |
+
+In beiden Fällen hängt das Ergebnis stark vom Modell ab. Es muss das passende Werkzeug
+wählen, gültige Parameter liefern und auch nach mehreren Schritten die Aufgabe im Blick
+behalten. Und in beiden Fällen gilt: Der Agent ist Software, die Fehler enthalten kann.
+Auch ein selbst geschriebener Agent gehört deshalb in eine isolierte Umgebung.
 
 ### Unterschied zwischen LLM und Agent
 
