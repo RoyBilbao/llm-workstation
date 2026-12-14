@@ -9,7 +9,7 @@ und Leistungsvergleich benötigt werden.
 
 Ein Large Language Model (LLM), auf Deutsch großes Sprachmodell, ist ein
 maschinelles Lernmodell, das auf großen Datenmengen trainiert wurde und auf Basis
-einer Eingabe eine passende Ausgabe erzeugt [[Zhao23]](90-anhang.md#quellenverzeichnis). Typische Aufgaben sind
+einer Eingabe eine passende Ausgabe erzeugt [[Zhao26]](90-anhang.md#quellenverzeichnis). Typische Aufgaben sind
 Textverständnis, Zusammenfassung, Übersetzung, Klassifikation, Programmierhilfe
 und Codegenerierung.
 
@@ -26,7 +26,7 @@ mit „B“. Ein 8B-Modell besitzt also rund acht Milliarden Parameter.
 
 Ein **Token** ist die kleinste Texteinheit, die das Modell verarbeitet. Es kann
 ein Wort, ein Wortteil oder ein Satzzeichen sein. Vor der Verarbeitung wird der Text
-in eine Folge solcher Token zerlegt [[Zhao23]](90-anhang.md#quellenverzeichnis). Ein LLM erzeugt seine Ausgabe Token für
+in eine Folge solcher Token zerlegt [[Zhao26]](90-anhang.md#quellenverzeichnis). Ein LLM erzeugt seine Ausgabe Token für
 Token.
 
 ### Inferenz und Modelllaufzeit
@@ -268,7 +268,7 @@ nicht passt.
 ### Was ist ein Agent?
 
 Ein KI-Agent ist eine Anwendung, die ein Modell zur Planung oder
-Entscheidungsunterstützung nutzt und zusätzlich Werkzeuge ausführen kann [[Wang23]](90-anhang.md#quellenverzeichnis).
+Entscheidungsunterstützung nutzt und zusätzlich Werkzeuge ausführen kann [[Wang24]](90-anhang.md#quellenverzeichnis).
 Werkzeuge können beispielsweise Dateizugriffe, Suchfunktionen, Git-Kommandos,
 Skripte oder Testläufe sein.
 
