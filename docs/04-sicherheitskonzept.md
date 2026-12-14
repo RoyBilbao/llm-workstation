@@ -129,5 +129,38 @@ Schreib-, Verschiebe- und Löschoperationen werden zunächst nur nach expliziter
 Freigabe ermöglicht. Später können eng begrenzte, reversible Aktionen automatisiert
 werden.
 
+### Regeln für MCP-Server
+
+Ein MCP-Server ist ein Programm mit eigenen Zugriffsrechten und wird wie ein Werkzeug
+behandelt. Das Protokoll selbst erzwingt keine Freigaben [[MCP-Spec]](90-anhang.md#quellenverzeichnis). Deshalb gilt:
+
+- MCP-Server laufen nur in der Agenten-VM, nicht auf dem Host.
+- Jeder Server wird einzeln geprüft und freigegeben: Herkunft, Version, angebotene
+  Tools, Datei- und Netzwerkzugriffe.
+- Nicht benötigte Tools eines Servers werden abgeschaltet.
+- Server laufen mit minimalen Rechten, auch innerhalb der VM [[MCP-Sicherheit]](90-anhang.md#quellenverzeichnis).
+- Lokale Server werden über stdio angebunden, damit sie keinen Netzwerkport öffnen.
+- Entfernte Server sind zunächst ausgeschlossen, weil Arbeitsdaten sonst die eigene
+  Umgebung verlassen könnten.
+- Updates werden nicht automatisch übernommen, da sich Tools und ihre Beschreibungen
+  dabei ändern können.
+
+### Regeln für RAG
+
+RAG ist erst für eine spätere Ausbaustufe vorgesehen. Vor der Einführung müssen
+folgende Regeln umgesetzt sein [[OWASP-LLM08]](90-anhang.md#quellenverzeichnis):
+
+- Aufgenommen werden nur freigegebene Dokumente aus bekannter Herkunft.
+- Ein Benutzer findet über die Suche nur Inhalte, die er auch direkt öffnen dürfte.
+- Vektorindex und extrahierte Texte werden so geschützt wie die Originaldokumente, auch
+  in Sicherungen.
+- Wird ein Dokument gelöscht oder eine Freigabe entzogen, wird es auch aus dem Index
+  entfernt.
+- Gefundene Textstellen gelten als nicht vertrauenswürdige Eingabe. Enthaltene
+  Anweisungen dürfen keine Werkzeugaktion ohne Prüfung auslösen.
+- Suchzugriffe werden protokolliert.
+
+### Externer Speicher
+
 Wie ein externer Speicher kontrolliert angebunden werden kann, zeigt der
 [Anhang](90-anhang.md).

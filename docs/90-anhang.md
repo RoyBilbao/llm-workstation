@@ -214,6 +214,10 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[OpenWebUI]** Open WebUI: *Hardening Open WebUI.*
   <https://docs.openwebui.com/getting-started/advanced-topics/hardening/>
   (abgerufen am 14.12.2026)
+- **[OpenWebUI-MCP]** Open WebUI: *MCP Servers.*
+  <https://docs.openwebui.com/features/tools/mcp> (abgerufen am 14.12.2026)
+- **[OpenWebUI-Wissen]** Open WebUI: *Knowledge & Documents.*
+  <https://docs.openwebui.com/features/knowledge/> (abgerufen am 14.12.2026)
 - **[UTM-Netzwerk]** UTM: *Network.*
   <https://docs.getutm.app/settings-qemu/devices/network/network/>
   (abgerufen am 14.12.2026)

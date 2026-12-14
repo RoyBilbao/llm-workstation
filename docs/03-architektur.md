@@ -22,6 +22,8 @@ vollständigen Zugriff auf den Host führt.
 | API | Definierte Kommunikation zwischen Komponenten | Host, nur gezielt erreichbar |
 | Agent/Orchestrator | Aufgaben planen und Werkzeuge aufrufen | Linux-VM |
 | Werkzeuge | Datei-, Git-, Shell- und Testfunktionen | Linux-VM |
+| MCP-Server | Einzelne Werkzeuge und Datenquellen für den Agenten anbinden | Linux-VM |
+| Wissensquelle (RAG) | Freigegebene Dokumente und Vektorindex für die Suche | Spätere Ausbaustufe |
 | Arbeitsdaten | Explizit freigegebene Eingaben und Ergebnisse | Zunächst lokaler, begrenzter Arbeitsbereich |
 | Client | Browser- und Administrationszugriff | Beliebiges unterstütztes Betriebssystem |
 
@@ -78,8 +80,8 @@ Die Architektur unterscheidet mindestens folgende Zonen:
 |---|---|
 | Host-Zone | Betriebssystem, Systemverwaltung und LLM-Laufzeit |
 | Interaktionszone | Weboberfläche und API-Zugriff |
-| Agentenzone | Linux-VM mit Agenten und Werkzeugen |
-| Datenzone | Explizit freigegebene Arbeitsdaten |
+| Agentenzone | Linux-VM mit Agenten, Werkzeugen und MCP-Servern |
+| Datenzone | Explizit freigegebene Arbeitsdaten, später auch Dokumente und Vektorindex für RAG |
 | Externe Zone | Clients und optionale externe Speicherquellen |
 
 Die Übergänge zwischen den Zonen werden dokumentiert und technisch beschränkt. Die
@@ -123,6 +125,34 @@ Open WebUI ist das besonders wichtig: Dort führen sogenannte Tools und Function
 beliebigen Python-Code mit den Rechten des Serverprozesses aus [[OpenWebUI]](90-anhang.md#quellenverzeichnis). Sie
 gehören deshalb nicht in die erste Ausbaustufe, weil sie die Trennung von Inferenz
 und Aktion umgehen würden.
+
+## Wissensquellen und MCP
+
+[RAG](02-grundlagen.md#retrieval-augmented-generation) und
+[MCP](02-grundlagen.md#model-context-protocol) erweitern, worauf ein Modell zugreifen
+kann. Sie werden deshalb schrittweise eingeführt.
+
+**RAG** ist eine spätere Ausbaustufe. Es folgt erst, wenn Laufzeit, Weboberfläche und
+Rechtekonzept geprüft sind. Dafür gilt:
+
+- Durchsucht werden nur ausdrücklich freigegebene Dokumente, keine ganzen
+  Benutzerverzeichnisse oder Archive.
+- Embedding-Modell und Vektorindex laufen lokal.
+- Welche Komponente die Suche übernimmt, wird vor der Einführung entschieden.
+
+Die Weboberfläche kann dabei vorgreifen: Open WebUI zerlegt hochgeladene Dateien
+standardmäßig in Abschnitte und gibt dem Modell nur die passenden Stellen
+[[OpenWebUI-Wissen]](90-anhang.md#quellenverzeichnis). Einzelne Dateien in einem Chat sind in der ersten Ausbaustufe
+zulässig, wenn der Benutzer sie bewusst hochlädt. Dauerhafte Wissenssammlungen gehören
+zur späteren Ausbaustufe.
+
+**MCP** wird nur in der Linux-VM eingesetzt. Dort laufen sowohl der Agent als
+MCP-Client als auch die lokalen MCP-Server. Jeder Server wird einzeln freigegeben.
+Open WebUI kann ebenfalls MCP-Server anbinden [[OpenWebUI-MCP]](90-anhang.md#quellenverzeichnis). Das bleibt
+ausgeschaltet, weil die Chat-Oberfläche sonst an der VM vorbei Werkzeuge erhielte.
+
+Die zugehörigen Regeln stehen im
+[Sicherheitskonzept](04-sicherheitskonzept.md#regeln-für-mcp-server).
 
 ## Arbeitsbereich
 
