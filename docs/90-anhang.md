@@ -51,6 +51,7 @@ Fähigkeiten des Speichersystems ab.
 | Embedding | Darstellung eines Textes als Zahlenvektor, mit der sich Ähnlichkeit berechnen lässt |
 | Fine-Tuning | Weiteres Training eines vorhandenen Modells für eine Aufgabe oder einen Stil |
 | Geringste Rechte (Least Privilege) | Prinzip, nach dem ein Benutzer oder Prozess nur die minimal notwendigen Rechte erhält |
+| GGUF | Dateiformat, das Gewichte, Kennzahlen und Tokenizer eines Modells in einer Datei bündelt |
 | Host | System, auf dem die LLM-Laufzeit arbeitet |
 | Inferenz | Anwendung eines trainierten Modells auf eine Eingabe |
 | Konnektor | Anbindung eines KI-Dienstes an einen anderen Dienst, etwa einen Cloud-Speicher |
@@ -70,6 +71,7 @@ Fähigkeiten des Speichersystems ab.
 | Server | Programm, das auf Anfragen wartet und sie beantwortet; auch der Rechner, auf dem es läuft |
 | SSH | Verschlüsseltes Protokoll für Fernzugriff und Administration |
 | Token | Kleinste Texteinheit, die ein Sprachmodell verarbeitet |
+| Tokenizer | Zerlegt Text in Token und ordnet ihnen Nummern zu |
 | Training | Schrittweise Anpassung der Parameter anhand von Daten |
 | Unified Memory | Gemeinsam von CPU und GPU genutzter Speicher |
 | VM | Virtuelle Maschine mit eigenem Gastbetriebssystem |
@@ -208,8 +210,12 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   (abgerufen am 14.12.2026)
 - **[Docker-VMM]** Docker: *Virtual Machine Manager.*
   <https://docs.docker.com/desktop/features/vmm/> (abgerufen am 14.12.2026)
+- **[GGUF]** ggml: *GGUF.* Beschreibung des Dateiformats.
+  <https://github.com/ggml-org/ggml/blob/master/docs/gguf.md> (abgerufen am 14.12.2026)
 - **[Homebrew]** Homebrew: *Installation.* <https://docs.brew.sh/Installation>
   (abgerufen am 14.12.2026)
+- **[Llama2-C]** A. Karpathy: *llama2.c.*
+  <https://github.com/karpathy/llama2.c> (abgerufen am 14.12.2026)
 - **[Llama-Bench]** llama.cpp: *llama-bench.*
   <https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md>
   (abgerufen am 14.12.2026)

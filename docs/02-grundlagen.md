@@ -152,6 +152,53 @@ Durch diese Trennung lassen sich die Bausteine einzeln austauschen. Eine Anwendu
 mit einem anderen Modell arbeiten, ohne selbst verändert zu werden. Nicht jedes Modell
 beherrscht allerdings Werkzeugaufrufe.
 
+### Was zu einem Modell gehört
+
+Die Gewichte sind der größte Teil eines Modells, reichen aber allein nicht aus. Ohne
+weitere Angaben wäre unklar, wie mit den Zahlen zu rechnen ist:
+
+| Bestandteil | Wozu er benötigt wird |
+|---|---|
+| Gewichte | Im Training gelernte Zahlenwerte |
+| Architektur | Legt fest, in welcher Reihenfolge und mit welchen Formeln gerechnet wird, zum Beispiel die Zahl der Schichten |
+| Tokenizer | Ordnet jedem Textteil eine Nummer zu; mit einem falschen Tokenizer entsteht Unsinn |
+| Chat-Vorlage | Kennzeichnet Frage und Antwort so, wie das Modell es im Training gelernt hat |
+
+Bei frei verfügbaren Modellen werden diese Angaben normalerweise mitgeliefert. Das
+Dateiformat GGUF, das unter anderem llama.cpp verwendet, fasst sie in einer einzigen
+Datei zusammen [[GGUF]](90-anhang.md#quellenverzeichnis). Die Datei nennt allerdings nur den Namen und die Kennzahlen der
+Architektur. Die zugehörigen Rechenschritte muss die Laufzeit selbst beherrschen.
+Deshalb kann eine Laufzeit nicht jedes beliebige Modell ausführen.
+
+### Lässt sich eine Laufzeit selbst schreiben?
+
+Ja. Wer Gewichte, Architektur und Tokenizer kennt, kann die Schritte aus
+[Von der Eingabe zur Antwort](#von-der-eingabe-zur-antwort) selbst programmieren. Ein
+einfacher Rechenkern muss:
+
+1. die Datei einlesen und die Gewichte in den Arbeitsspeicher laden;
+2. den Text in Token-Nummern umwandeln;
+3. die Nummern mit den Gewichten verrechnen, größtenteils durch Multiplikation großer
+   Zahlentabellen (Matrizen);
+4. das nächste Token auswählen;
+5. die Schritte 3 und 4 wiederholen und die Nummern in Text zurückwandeln.
+
+Wie überschaubar das Prinzip ist, zeigt das Projekt llama2.c: Es führt Modelle mit der
+Architektur von Llama 2 mit einer einzigen C-Datei von rund 700 Zeilen aus
+[[Llama2-C]](90-anhang.md#quellenverzeichnis).
+
+Aufwendig wird es, wenn die Laufzeit schnell und vielseitig sein soll:
+
+| Anforderung | Zusätzlicher Aufwand |
+|---|---|
+| Geschwindigkeit | Angepasster Code für GPU und Prozessor, KV-Cache |
+| Größere Modelle | Quantisierung und sparsame Speicherverwaltung |
+| Viele Modelle | Eigene Rechenschritte für jede neue Architektur |
+| Nutzung durch andere Programme | Server, API, Modellverwaltung und gleichzeitige Anfragen |
+
+Eine eigene Laufzeit eignet sich deshalb gut, um die Funktionsweise zu verstehen. Für den
+Betrieb verwendet diese Arbeit eine vorhandene Laufzeit.
+
 ## Speicherbedarf und Leistung
 
 ### Quantisierung
