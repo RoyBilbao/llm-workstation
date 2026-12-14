@@ -45,12 +45,14 @@ Fähigkeiten des Speichersystems ab.
 | Agent | Anwendung, die ein Modell mit Werkzeugen und Aktionen verbindet |
 | API | Programmierschnittstelle zur Kommunikation zwischen Softwarekomponenten |
 | Basismodell | Modell nach dem Vortraining, noch nicht auf das Befolgen von Anweisungen trainiert |
+| CLI | Command Line Interface; Bedienung eines Programms über die Kommandozeile |
 | Container | Isolierte Ausführungsumgebung für Anwendungen, die typischerweise den Kernel des Host-Systems teilt |
 | Embedding | Darstellung eines Textes als Zahlenvektor, mit der sich Ähnlichkeit berechnen lässt |
 | Fine-Tuning | Weiteres Training eines vorhandenen Modells für eine Aufgabe oder einen Stil |
 | Geringste Rechte (Least Privilege) | Prinzip, nach dem ein Benutzer oder Prozess nur die minimal notwendigen Rechte erhält |
 | Host | System, auf dem die LLM-Laufzeit arbeitet |
 | Inferenz | Anwendung eines trainierten Modells auf eine Eingabe |
+| Konnektor | Anbindung eines KI-Dienstes an einen anderen Dienst, etwa einen Cloud-Speicher |
 | Kontextfenster | Anzahl der Token, die ein Modell gleichzeitig berücksichtigen kann |
 | KV-Cache | Speicher für Zwischenergebnisse bereits verarbeiteter Token |
 | LLM | Large Language Model; großes Sprachmodell |
@@ -68,6 +70,7 @@ Fähigkeiten des Speichersystems ab.
 | Unified Memory | Gemeinsam von CPU und GPU genutzter Speicher |
 | VM | Virtuelle Maschine mit eigenem Gastbetriebssystem |
 | VRAM | Eigener Speicher einer Grafikkarte |
+| WSL | Windows-Subsystem für Linux; Linux-Umgebung unter Windows |
 
 ## Quellenverzeichnis
 
@@ -177,6 +180,27 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 
 ### Software und Hardware
 
+- **[Claude-Chrome]** Anthropic: *Use Claude Code with Chrome.*
+  <https://code.claude.com/docs/en/chrome>
+  (abgerufen am 14.12.2026)
+- **[Claude-Code-Daten]** Anthropic: *Claude Code: Data usage.*
+  <https://code.claude.com/docs/en/data-usage>
+  (abgerufen am 14.12.2026)
+- **[Claude-Code-Sandbox]** Anthropic: *Claude Code: Bash sandboxing overview.*
+  <https://code.claude.com/docs/en/sandboxing>
+  (abgerufen am 14.12.2026)
+- **[Claude-Code-Sicherheit]** Anthropic: *Claude Code: Security.*
+  <https://code.claude.com/docs/en/security>
+  (abgerufen am 14.12.2026)
+- **[Claude-Konnektoren]** Anthropic: *Use connectors to extend Claude's capabilities.*
+  <https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities>
+  (abgerufen am 14.12.2026)
+- **[Codex-Sandbox]** OpenAI: *Sandbox.*
+  <https://learn.chatgpt.com/docs/sandboxing>
+  (abgerufen am 14.12.2026)
+- **[Docker-Sicherheit]** Docker: *Docker Engine security.*
+  <https://docs.docker.com/engine/security/>
+  (abgerufen am 14.12.2026)
 - **[Docker-VMM]** Docker: *Virtual Machine Manager.*
   <https://docs.docker.com/desktop/features/vmm/> (abgerufen am 14.12.2026)
 - **[Homebrew]** Homebrew: *Installation.* <https://docs.brew.sh/Installation>
@@ -220,4 +244,13 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   <https://docs.openwebui.com/features/knowledge/> (abgerufen am 14.12.2026)
 - **[UTM-Netzwerk]** UTM: *Network.*
   <https://docs.getutm.app/settings-qemu/devices/network/network/>
+  (abgerufen am 14.12.2026)
+- **[WSL-Dateirechte]** Microsoft: *File Permissions for WSL.*
+  <https://learn.microsoft.com/en-us/windows/wsl/file-permissions>
+  (abgerufen am 14.12.2026)
+- **[WSL-Dateisysteme]** Microsoft: *Working across file systems.*
+  <https://learn.microsoft.com/en-us/windows/wsl/filesystems>
+  (abgerufen am 14.12.2026)
+- **[WSL-Konfiguration]** Microsoft: *Advanced settings configuration in WSL.*
+  <https://learn.microsoft.com/en-us/windows/wsl/wsl-config>
   (abgerufen am 14.12.2026)

@@ -1,7 +1,8 @@
 # Grundlagen
 
 Dieses Kapitel führt die Begriffe ein, die für Architektur, Sicherheitsbewertung
-und Leistungsvergleich benötigt werden.
+und Leistungsvergleich benötigt werden. Am Ende steht ein Überblick darüber, wie KI
+heute genutzt wird und welche Daten die jeweiligen Werkzeuge erreichen können.
 
 ## Sprachmodelle
 
@@ -398,3 +399,118 @@ keine absolute Sicherheitsgarantie. Risiken können unter anderem durch gemeinsa
 genutzte Ordner, Netzwerkfreigaben, Zwischenablagen, Geräteweitergabe,
 Fehlkonfigurationen oder Schwachstellen der Virtualisierungssoftware entstehen
 [[NIST-125]](90-anhang.md#quellenverzeichnis).
+
+## Nutzungsformen und Datenzugriff
+
+Die bisherigen Abschnitte beschreiben einzelne Bausteine. In der Praxis begegnen sie
+dem Benutzer als fertige Werkzeuge, zum Beispiel als Webchat oder als Agent in der
+Kommandozeile. Diese unterscheiden sich vor allem darin, welche Daten sie erreichen
+können und wohin diese Daten gelangen.
+
+### Wege zur KI
+
+| Nutzungsform | Beispiele | Mögliche Reichweite |
+|---|---|---|
+| Webchat | ChatGPT, Claude, Open WebUI | Eingegebene Texte und hochgeladene Dateien |
+| Webchat mit Konnektoren | Anbindung von Cloud-Speicher oder E-Mail | Zusätzlich Daten der verbundenen Dienste |
+| Browser-Erweiterung | Claude in Chrome | Webseiten, auch solche mit bestehender Anmeldung |
+| Desktop-App | Claude Desktop, ChatGPT | Wie Webchat, mit lokalen Erweiterungen auch Dateien und Programme |
+| Erweiterung der Entwicklungsumgebung | Codex, Claude Code | Projektdateien, je nach Freigabe auch Befehle |
+| Agent in der Kommandozeile (CLI) | Claude Code, Codex CLI | Grundsätzlich alles, was das Benutzerkonto darf |
+| Agent in der Cloud | Claude Code im Web | Übergebenes Repository in einer VM des Anbieters |
+| API | Eigene Programme und Skripte | Nur was das Programm übergibt |
+
+Die Spalte beschreibt, was technisch möglich ist. Was ein Werkzeug tatsächlich darf,
+hängt von Voreinstellungen und Freigaben ab.
+
+Beim einfachen Webchat wählt der Benutzer jede Datei selbst aus. Mit **Konnektoren**
+ändert sich das: Das Modell kann in verbundenen Diensten suchen und je nach Freigabe
+auch Daten ändern. Bei Claude gelten dabei grundsätzlich die Rechte, die der Benutzer
+im jeweiligen Dienst hat [[Claude-Konnektoren]](90-anhang.md#quellenverzeichnis). Eine **Browser-Erweiterung** kann
+noch weiter reichen: Claude in Chrome nutzt die bestehenden Anmeldungen des Browsers
+und erreicht damit jede Seite, auf der der Benutzer angemeldet ist [[Claude-Chrome]](90-anhang.md#quellenverzeichnis).
+
+### Reichweite eines lokalen Agenten
+
+Ein Agent in der Kommandozeile ist ein normales Programm. Er läuft mit den Rechten des
+Benutzers, der ihn startet. Das gilt ebenso für jedes andere installierte Programm,
+etwa einen Editor, ein Skript oder eine Paketverwaltung. Bei einem Agenten kommen zwei
+Besonderheiten hinzu:
+
+- Seine Aktionen stehen nicht fest, sondern ergeben sich aus Modellausgaben. Auch
+  gelesene Inhalte können sie beeinflussen, bis hin zur
+  [Prompt Injection](#prompt-injection-und-vertrauensgrenzen).
+- Gelesene Inhalte werden zur Eingabe des Modells. Läuft das Modell in der Cloud,
+  verlassen sie damit das Gerät.
+
+Die Werkzeuge begrenzen diese Reichweite auf unterschiedliche Weise:
+
+- **Freigaben:** Claude Code fragt im manuellen Modus, bevor seine Dateiwerkzeuge
+  außerhalb des Startordners lesen oder schreiben. Ein freigegebener Shell-Befehl kann
+  trotzdem überall schreiben, wo das Benutzerkonto es darf [[Claude-Code-Sicherheit]](90-anhang.md#quellenverzeichnis).
+- **Sandbox:** Codex führt lokale Befehle standardmäßig in einer eingeschränkten
+  Umgebung aus [[Codex-Sandbox]](90-anhang.md#quellenverzeichnis). Bei Claude Code muss die Sandbox für Shell-Befehle
+  erst eingeschaltet werden. Sie begrenzt dann das Schreiben, lesbar bleiben in der
+  Voreinstellung aber die meisten Dateien, darunter viele Zugangsdaten
+  [[Claude-Code-Sandbox]](90-anhang.md#quellenverzeichnis).
+
+Der Startordner ist also ein Arbeitsbereich, aber nicht automatisch eine technische
+Grenze.
+
+### Beispiel: Agent im Windows-Subsystem für Linux
+
+Das Windows-Subsystem für Linux (WSL) führt eine Linux-Umgebung unter Windows aus. Ein
+Agent in dieser Umgebung wirkt auf den ersten Blick vom übrigen System getrennt. In der
+Voreinstellung ist er das nicht:
+
+| Schnittstelle | Folge |
+|---|---|
+| Windows-Laufwerke sind automatisch eingebunden, `C:` zum Beispiel unter `/mnt/c` [[WSL-Konfiguration]](90-anhang.md#quellenverzeichnis) | Windows-Dateien sind mit den Rechten des Windows-Benutzers erreichbar [[WSL-Dateirechte]](90-anhang.md#quellenverzeichnis) |
+| Windows-Programme lassen sich aus Linux starten | Sie laufen als angemeldeter Windows-Benutzer [[WSL-Dateisysteme]](90-anhang.md#quellenverzeichnis) |
+| Docker ist eingerichtet und für den Benutzer freigegeben | Ein Container kann das Dateisystem des Docker-Hosts einbinden und ohne Einschränkung verändern [[Docker-Sicherheit]](90-anhang.md#quellenverzeichnis) |
+
+Ein Agent, der für ein einzelnes Projekt gestartet wurde, kann so grundsätzlich auch
+Dokumente, Downloads oder Browserprofile des Windows-Benutzers erreichen. Dasselbe gilt
+für jedes andere Programm in dieser Umgebung. Einbindung und Programmstart lassen sich
+in der Datei `/etc/wsl.conf` abschalten [[WSL-Konfiguration]](90-anhang.md#quellenverzeichnis).
+
+Das Beispiel zeigt einen allgemeinen Punkt: Eine Linux-Umgebung oder VM schützt nur so
+weit, wie ihre Schnittstellen zum Host begrenzt sind. Andere Systeme setzen andere
+Grenzen. Unter macOS benötigen Apps zum Beispiel eine Zustimmung, bevor sie auf Ordner
+wie Dokumente, Downloads oder Schreibtisch zugreifen [[Apple-Dateien]](90-anhang.md#quellenverzeichnis).
+
+### Welche Daten das Gerät verlassen
+
+Zwei Fragen sind getrennt zu betrachten: Wo läuft das Modell, und wo werden Werkzeuge
+ausgeführt?
+
+| Modell | Werkzeuge | Abfluss an den Anbieter | Risiko für lokale Daten |
+|---|---|---|---|
+| Cloud | Keine | Eingaben und hochgeladene Dateien | Gering |
+| Cloud | Lokal | Zusätzlich gelesene Dateien und Befehlsausgaben | Hoch, je nach Rechten |
+| Lokal | Keine | Keiner | Gering |
+| Lokal | Lokal | Keiner durch das Modell, aber möglich durch Werkzeuge mit Netzwerkzugriff | Hoch, je nach Rechten |
+
+Auch ein lokal installierter Agent arbeitet häufig mit einem Cloud-Modell. Claude Code
+läuft zum Beispiel lokal, sendet Eingaben aber über das Netzwerk an das Modell
+[[Claude-Code-Daten]](90-anhang.md#quellenverzeichnis). Wie lange Anbieter Daten speichern und ob sie damit trainieren,
+hängt von Tarif und Einstellungen ab und ist vor der Nutzung zu prüfen.
+
+Umgekehrt garantiert eine lokale Laufzeit nicht, dass jedes Modell lokal läuft: Ollama
+bietet auch Cloud-Modelle an. Diese Funktion lässt sich abschalten [[Ollama-FAQ]](90-anhang.md#quellenverzeichnis).
+
+### Folgerungen für die Architektur
+
+Ein lokales Modell löst nur einen Teil des Problems. Es verhindert, dass Eingaben an
+einen Modellanbieter gelangen. Es verhindert nicht, dass ein Agent mit zu weiten
+Rechten Dateien verändert, löscht oder weitergibt. Daraus ergeben sich vier
+Anforderungen:
+
+1. Das Modell läuft lokal, damit Eingaben in der eigenen Umgebung bleiben.
+2. Chat und Agent werden getrennt, weil ein Chat keine weitreichenden Werkzeuge
+   benötigt.
+3. Der Agent läuft nicht im persönlichen Benutzerkonto, sondern in einer eigenen VM.
+4. Die VM bindet keine allgemeinen Host-Verzeichnisse ein. Daten werden einzeln
+   freigegeben.
+
+Das folgende Kapitel entwickelt daraus die [Architektur](03-architektur.md).

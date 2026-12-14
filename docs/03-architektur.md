@@ -5,6 +5,11 @@ Hardware. Als **Host** wird das System bezeichnet, auf dem die LLM-Laufzeit
 arbeitet. Das kann ein Mac mini ebenso sein wie ein PC mit oder ohne dedizierte
 Grafikkarte.
 
+Ausgangspunkt sind die
+[Folgerungen aus den bestehenden Nutzungsformen](02-grundlagen.md#folgerungen-für-die-architektur):
+Ein lokales Modell allein genügt nicht, auch die Reichweite der Werkzeuge muss begrenzt
+werden.
+
 ## Architekturziele
 
 Die Architektur soll lokale Inferenz, flexible Client-Nutzung und kontrollierte

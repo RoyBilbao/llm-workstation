@@ -46,7 +46,7 @@ In der ersten Ausbaustufe sind folgende Punkte ausdrücklich nicht vorgesehen:
 Die Arbeit führt vom Allgemeinen zum Konkreten:
 
 1. Die [Grundlagen](02-grundlagen.md) klären Begriffe und technische
-   Zusammenhänge.
+   Zusammenhänge und zeigen, welche Daten heutige KI-Werkzeuge erreichen können.
 2. [Architektur](03-architektur.md) und
    [Sicherheitskonzept](04-sicherheitskonzept.md) beschreiben das Gesamtkonzept
    unabhängig von einer bestimmten Hardware.
