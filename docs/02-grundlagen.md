@@ -629,12 +629,55 @@ können und wohin diese Daten gelangen.
 Die Spalte beschreibt, was technisch möglich ist. Was ein Werkzeug tatsächlich darf,
 hängt von Voreinstellungen und Freigaben ab.
 
-Beim einfachen Webchat wählt der Benutzer jede Datei selbst aus. Mit **Konnektoren**
-ändert sich das: Das Modell kann in verbundenen Diensten suchen und je nach Freigabe
-auch Daten ändern. Bei Claude gelten dabei grundsätzlich die Rechte, die der Benutzer
-im jeweiligen Dienst hat [[Claude-Konnektoren]](90-anhang.md#quellenverzeichnis). Eine **Browser-Erweiterung** kann
-noch weiter reichen: Claude in Chrome nutzt die bestehenden Anmeldungen des Browsers
-und erreicht damit jede Seite, auf der der Benutzer angemeldet ist [[Claude-Chrome]](90-anhang.md#quellenverzeichnis).
+Beim einfachen Webchat wählt der Benutzer jede Datei selbst aus. Mit
+[Konnektoren](#verbundene-dienste) kann der KI-Dienst dagegen selbst in anderen Diensten
+suchen. Eine **Browser-Erweiterung** kann noch weiter reichen: Claude in Chrome nutzt die
+bestehenden Anmeldungen des Browsers und erreicht damit jede Seite, auf der der Benutzer
+angemeldet ist [[Claude-Chrome]](90-anhang.md#quellenverzeichnis).
+
+### Verbundene Dienste
+
+Ein **Konnektor** verbindet einen KI-Dienst mit einem anderen Dienst, in dem der Benutzer
+bereits Daten hat, zum Beispiel mit einem Cloud-Speicher, einem E-Mail-Postfach, einem
+Kalender oder einem Chatprogramm. In ChatGPT heißen solche Verbindungen Apps
+[[ChatGPT-Apps]](90-anhang.md#quellenverzeichnis). Technisch beruhen sie häufig auf [MCP](#model-context-protocol)
+[[Claude-Konnektoren]](90-anhang.md#quellenverzeichnis).
+
+Die Nutzung läuft in vier Schritten ab:
+
+1. **Verbinden:** Der Benutzer meldet sich einmalig beim anderen Dienst an und erlaubt den
+   Zugriff. Danach kann der KI-Dienst in seinem Namen auf diesen Dienst zugreifen.
+2. **Nutzen:** Im Gespräch fordert das Modell bei Bedarf einen Zugriff an, etwa eine
+   Suche. Der KI-Dienst führt ihn aus und gibt das Ergebnis an das Modell weiter. Wie
+   beim [Agenten](#wie-ein-agent-arbeitet) schlägt das Modell den Aufruf nur vor.
+3. **Bestätigen:** Je nach Einstellung fragt der KI-Dienst vor dem Lesen oder vor einer
+   Aktion nach [[ChatGPT-Apps]](90-anhang.md#quellenverzeichnis).
+4. **Trennen:** Der Zugriff lässt sich in den Einstellungen wieder entziehen
+   [[Claude-Konnektoren]](90-anhang.md#quellenverzeichnis).
+
+Ein Beispiel ist die Bitte „Fasse die E-Mails von heute zusammen“. Das Modell fordert eine
+Suche im Postfach an, der KI-Dienst ruft die Nachrichten beim E-Mail-Anbieter ab und gibt
+sie dem Modell als Kontext. Das Modell formuliert daraus die Zusammenfassung.
+
+Dabei ist Folgendes zu beachten:
+
+- **Reichweite:** Ein Konnektor erhält die Rechte, die der Benutzer im verbundenen Dienst
+  hat. Je nach Dienst kann er Daten nicht nur lesen, sondern auch ändern
+  [[Claude-Konnektoren]](90-anhang.md#quellenverzeichnis). Freigegeben wird damit oft ein ganzes Postfach oder Laufwerk,
+  nicht nur eine einzelne Datei.
+- **Datenfluss:** Die Verbindung läuft zwischen den Rechenzentren der Anbieter, nicht über
+  das eigene Gerät. Für Konnektoren zu entfernten MCP-Servern beschreibt Anthropic das
+  ausdrücklich [[Claude-Konnektoren]](90-anhang.md#quellenverzeichnis). Die gefundenen Inhalte gelangen als Kontext zum
+  Modell des KI-Anbieters.
+- **Fremde Inhalte:** E-Mails und geteilte Dokumente stammen oft von Dritten. Sie können
+  versteckte Anweisungen enthalten, also eine indirekte
+  [Prompt Injection](#prompt-injection-und-vertrauensgrenzen) [[Greshake23]](90-anhang.md#quellenverzeichnis).
+- **Bestätigung:** Eine Rückfrage vor jeder Aktion begrenzt mögliche Schäden. Sie ersetzt
+  aber nicht die Entscheidung, welche Rechte ein Konnektor überhaupt erhalten soll.
+
+Diese Arbeit nutzt keine Konnektoren eines Cloud-Anbieters. Ihr lokales Gegenstück sind
+[MCP-Server in der Agenten-VM](03-architektur.md#wissensquellen-und-mcp), die nur
+freigegebene Daten erreichen.
 
 ### Typische Aufbauten
 
@@ -644,9 +687,17 @@ Abbildungen dasselbe: Blau steht für den Benutzer, Gelb für Agent und Werkzeug
 die lokale Inferenz, Orange für Dienste eines Anbieters, Grau für Daten und Violett für
 eine VM.
 
+**Chat im Terminal:** Der einfachste Aufbau besteht aus einem Kommandozeilenprogramm, dem
+LLM-Server und dem Modell. Bei Ollama ist der Befehl `ollama run` selbst ein solcher
+Client des Ollama-Servers. In diesem Aufbau kann der Benutzer nur mit dem Modell
+schreiben: Es öffnet keine Dateien und führt keine Befehle aus.
+
+![Chat im Terminal](img/arch-terminal.svg)
+
 **Webchat in der Cloud:** Weboberfläche, LLM-Server und Modell betreibt der Anbieter. Der
-Browser überträgt, was der Benutzer eingibt oder hochlädt. Über Konnektoren kann der
-Dienst zusätzlich auf verbundene Dienste zugreifen.
+Browser überträgt, was der Benutzer eingibt oder hochlädt. Über
+[Konnektoren](#verbundene-dienste) kann der KI-Dienst zusätzlich auf andere Dienste des
+Benutzers zugreifen, etwa auf sein E-Mail-Postfach.
 
 ![Webchat in der Cloud](img/arch-webchat.svg)
 
@@ -667,6 +718,32 @@ eigenen Rechner im Netzwerk, dem Host. Andere Geräte nutzen ihn über den Brows
 Werkzeuge kann dieser Aufbau nur Text erzeugen und nichts verändern.
 
 ![Lokaler Chat im Netzwerk](img/arch-local-chat.svg)
+
+### Wie Dateien zum Modell gelangen
+
+Ein LLM-Server öffnet keine Dateien von sich aus. Er verarbeitet nur, was ein Client ihm
+in der Anfrage schickt. Je nach Dateiart geschieht das unterschiedlich:
+
+| Dateiart | Weg zum Modell |
+|---|---|
+| Textdatei | Der Client fügt den Inhalt in die Eingabe ein. Danach wird er wie jede Eingabe in Token zerlegt. |
+| Bild | Der Client schickt die Bilddaten mit. Auswerten können sie nur Modelle mit Bildverarbeitung [[Ollama-Vision]](90-anhang.md#quellenverzeichnis). |
+| PDF- oder Office-Dokument | Eine Anwendung muss zuerst den Text herauslösen, zum Beispiel die Weboberfläche [[OpenWebUI-Wissen]](90-anhang.md#quellenverzeichnis). |
+
+Ein Beispiel für den Chat im Terminal, bei dem `MODELL` für den Namen eines Modells
+steht:
+
+```bash
+ollama run MODELL "Fasse diesen Text zusammen: $(cat notizen.txt)"
+```
+
+Die Datei liest hier nicht Ollama, sondern die Shell. Sie setzt den Inhalt in den Befehl
+ein, bevor dieser ausgeführt wird. Der Inhalt muss in das Kontextfenster passen. Große
+Dateien werden deshalb gekürzt, in Abschnitte zerlegt oder mit
+[RAG](#retrieval-augmented-generation) durchsucht.
+
+In diesem Aufbau entscheidet allein der Benutzer, welche Inhalte das Modell sieht. Ein
+Agent übernimmt diese Auswahl selbst. Darin liegen zugleich sein Nutzen und sein Risiko.
 
 ### Reichweite eines lokalen Agenten
 

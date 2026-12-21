@@ -8,11 +8,13 @@
 <rect x="325" y="85" width="125" height="60" rx="6" fill="#FBE3CF" stroke="#B5651D" stroke-width="1.5"/><text x="387.5" y="120.0" text-anchor="middle" font-size="16" font-weight="bold">Weboberfläche</text>
 <rect x="465" y="85" width="115" height="60" rx="6" fill="#FBE3CF" stroke="#B5651D" stroke-width="1.5"/><text x="522.5" y="120.0" text-anchor="middle" font-size="16" font-weight="bold">LLM-Server</text>
 <rect x="595" y="85" width="90" height="60" rx="6" fill="#FBE3CF" stroke="#B5651D" stroke-width="1.5"/><text x="640.0" y="120.0" text-anchor="middle" font-size="16" font-weight="bold">Modell</text>
-<rect x="325" y="205" width="255" height="50" rx="6" fill="#EEEEEE" stroke="#666666" stroke-width="1.5"/><text x="452.5" y="227.0" text-anchor="middle" font-size="16" font-weight="bold">Verbundene Dienste</text><text x="452.5" y="244.0" text-anchor="middle" font-size="13" fill="#444">optional über Konnektoren</text>
+<rect x="325" y="205" width="255" height="50" rx="6" fill="#EEEEEE" stroke="#666666" stroke-width="1.5"/><text x="452.5" y="227.0" text-anchor="middle" font-size="16" font-weight="bold">Verbundene Dienste</text><text x="452.5" y="244.0" text-anchor="middle" font-size="13" fill="#444">z. B. E-Mail, Cloud-Speicher</text>
 <line x1="175" y1="115" x2="325" y2="115" stroke="#333" stroke-width="1.6" marker-start="url(#head)" marker-end="url(#head)"/>
 <text x="250.0" y="108.0" text-anchor="middle" font-size="12">Internet</text>
 <text x="250.0" y="131.0" text-anchor="middle" font-size="12" fill="#444">Text und Dateien</text>
 <line x1="450" y1="115" x2="465" y2="115" stroke="#333" stroke-width="1.6" marker-end="url(#head)"/>
 <line x1="580" y1="115" x2="595" y2="115" stroke="#333" stroke-width="1.6" marker-end="url(#head)"/>
 <line x1="387" y1="145" x2="387" y2="205" stroke="#333" stroke-width="1.6" stroke-dasharray="5 4" marker-start="url(#head)" marker-end="url(#head)"/>
+<text x="395.0" y="179.0" text-anchor="start" font-size="12">Konnektor</text>
+<text x="395.0" y="194.0" text-anchor="start" font-size="12" fill="#444">mit Rechten des Benutzers</text>
 </svg>

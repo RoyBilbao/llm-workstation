@@ -54,7 +54,7 @@ Fähigkeiten des Speichersystems ab.
 | GGUF | Dateiformat, das Gewichte, Kennzahlen und Tokenizer eines Modells in einer Datei bündelt |
 | Host | System, auf dem die LLM-Laufzeit arbeitet |
 | Inferenz | Anwendung eines trainierten Modells auf eine Eingabe |
-| Konnektor | Anbindung eines KI-Dienstes an einen anderen Dienst, etwa einen Cloud-Speicher |
+| Konnektor | Anbindung eines KI-Dienstes an einen anderen Dienst des Benutzers, etwa E-Mail oder Cloud-Speicher, mit dessen Rechten |
 | Kontextfenster | Anzahl der Token, die ein Modell gleichzeitig berücksichtigen kann |
 | KV-Cache | Speicher für Zwischenergebnisse bereits verarbeiteter Token |
 | LLM | Large Language Model; großes Sprachmodell |
@@ -190,6 +190,9 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 
 ### Software und Hardware
 
+- **[ChatGPT-Apps]** OpenAI: *Connected apps in ChatGPT.*
+  <https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt>
+  (abgerufen am 21.12.2026)
 - **[Claude-Chrome]** Anthropic: *Use Claude Code with Chrome.*
   <https://code.claude.com/docs/en/chrome>
   (abgerufen am 14.12.2026)
@@ -257,6 +260,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   <https://github.com/ollama/ollama/blob/main/LICENSE> (abgerufen am 14.12.2026)
 - **[Ollama-Tools]** Ollama: *Tool calling.*
   <https://docs.ollama.com/capabilities/tool-calling> (abgerufen am 14.12.2026)
+- **[Ollama-Vision]** Ollama: *Vision.*
+  <https://docs.ollama.com/capabilities/vision> (abgerufen am 21.12.2026)
 - **[OpenWebUI]** Open WebUI: *Hardening Open WebUI.*
   <https://docs.openwebui.com/getting-started/advanced-topics/hardening/>
   (abgerufen am 14.12.2026)
