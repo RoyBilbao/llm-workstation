@@ -42,7 +42,8 @@ run() {
 }
 
 common=(
-  --from=gfm
+  # A lone image with alt text becomes a numbered figure with caption.
+  --from=gfm+implicit_figures
   --standalone
   --metadata-file=/data/build/metadata.yaml
   --lua-filter=/data/build/chapters.lua

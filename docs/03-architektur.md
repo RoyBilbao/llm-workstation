@@ -32,6 +32,13 @@ vollständigen Zugriff auf den Host führt.
 | Arbeitsdaten | Explizit freigegebene Eingaben und Ergebnisse | Zunächst lokaler, begrenzter Arbeitsbereich |
 | Client | Browser- und Administrationszugriff | Beliebiges unterstütztes Betriebssystem |
 
+Die folgende Abbildung zeigt, wie diese Komponenten zusammenhängen. Sie verbindet den
+[lokalen Chat im Netzwerk](02-grundlagen.md#typische-aufbauten) mit einem Agenten, der
+nicht im Benutzerkonto, sondern in einer eigenen Linux-VM läuft. Die Wissensquelle für RAG
+ist als spätere Ausbaustufe nicht dargestellt.
+
+![Zielarchitektur: Chat auf dem Host, Agent in einer Linux-VM](img/arch-target.svg)
+
 ## Trennung von Inferenz und Aktion
 
 Die Architektur trennt zwei Aufgaben:

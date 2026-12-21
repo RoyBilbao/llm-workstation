@@ -636,6 +636,38 @@ im jeweiligen Dienst hat [[Claude-Konnektoren]](90-anhang.md#quellenverzeichnis)
 noch weiter reichen: Claude in Chrome nutzt die bestehenden Anmeldungen des Browsers
 und erreicht damit jede Seite, auf der der Benutzer angemeldet ist [[Claude-Chrome]](90-anhang.md#quellenverzeichnis).
 
+### Typische Aufbauten
+
+Die Nutzungsformen lassen sich auf wenige Grundaufbauten zurückführen. Sie unterscheiden
+sich darin, wo das Modell und wo der Agent läuft. Die Farben bedeuten in allen
+Abbildungen dasselbe: Blau steht für den Benutzer, Gelb für Agent und Werkzeuge, Grün für
+die lokale Inferenz, Orange für Dienste eines Anbieters, Grau für Daten und Violett für
+eine VM.
+
+**Webchat in der Cloud:** Weboberfläche, LLM-Server und Modell betreibt der Anbieter. Der
+Browser überträgt, was der Benutzer eingibt oder hochlädt. Über Konnektoren kann der
+Dienst zusätzlich auf verbundene Dienste zugreifen.
+
+![Webchat in der Cloud](img/arch-webchat.svg)
+
+**Lokaler Agent mit Cloud-Modell:** Der Agent läuft auf dem eigenen Rechner und führt
+dort Werkzeuge aus. Das Modell läuft beim Anbieter. Was der Agent liest, kann deshalb als
+Kontext ins Internet gelangen.
+
+![Lokaler Agent mit Cloud-Modell, zum Beispiel Claude Code](img/arch-agent-cloud.svg)
+
+**Agent und Modell lokal:** Auch LLM-Server und Modell laufen auf dem eigenen Rechner.
+Der Agent spricht den Server über eine lokale API an. Durch das Modell verlassen keine
+Eingaben den Rechner. Der Agent hat aber weiterhin die Rechte des Benutzerkontos.
+
+![Agent und Modell lokal auf einem Rechner](img/arch-local.svg)
+
+**Lokaler Chat im Netzwerk:** Weboberfläche, LLM-Server und Modell laufen auf einem
+eigenen Rechner im Netzwerk, dem Host. Andere Geräte nutzen ihn über den Browser. Ohne
+Werkzeuge kann dieser Aufbau nur Text erzeugen und nichts verändern.
+
+![Lokaler Chat im Netzwerk](img/arch-local-chat.svg)
+
 ### Reichweite eines lokalen Agenten
 
 Ein Agent in der Kommandozeile ist ein normales Programm. Er läuft mit den Rechten des

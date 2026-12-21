@@ -29,7 +29,7 @@ local function load_chapters(files)
   local chapters = {}
   for _, name in ipairs(files) do
     local chapter = { name = name, anchors = {} }
-    chapter.blocks = pandoc.read(read_file(name), "gfm").blocks
+    chapter.blocks = pandoc.read(read_file(name), "gfm+implicit_figures").blocks
     chapter.blocks:walk({
       Header = function(h)
         chapter.anchors[h.identifier] = true
