@@ -99,6 +99,7 @@ Die Laufzeit wird je Plattform anhand folgender Kriterien ausgewählt:
 
 - Unterstützung der vorhandenen Hardware;
 - Modellkompatibilität;
+- [offener Quellcode](04-sicherheitskonzept.md#offener-quellcode-und-herkunft);
 - Speicherverwaltung;
 - API-Verfügbarkeit;
 - Bedienbarkeit;

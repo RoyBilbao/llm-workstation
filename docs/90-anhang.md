@@ -62,6 +62,7 @@ Fähigkeiten des Speichersystems ab.
 | MCP | Model Context Protocol; offenes Protokoll zur Anbindung von Daten und Werkzeugen |
 | Modelllaufzeit | Programm, das Modelle lädt, ausführt und über eine Schnittstelle bereitstellt, zum Beispiel Ollama |
 | MoE | Mixture of Experts; Modellarchitektur, die je Token nur einen Teil der Gewichte nutzt |
+| Open Source | Software mit öffentlichem Quellcode, die jeder nutzen, ändern und weitergeben darf |
 | Parameter | Im Training gelernte Zahlenwerte eines Modells, auch Gewichte genannt |
 | Prompt Injection | Manipulation eines Modells durch speziell formulierte Eingaben oder Inhalte |
 | Quantisierung | Speicherung der Gewichte mit geringerer Genauigkeit |
@@ -141,6 +142,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   <https://csrc.nist.gov/glossary/term/least_privilege> (abgerufen am 14.12.2026)
 - **[OWASP-LLM01]** OWASP: *LLM01:2025 Prompt Injection.*
   <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> (abgerufen am 14.12.2026)
+- **[OWASP-LLM03]** OWASP: *LLM03:2025 Supply Chain.*
+  <https://genai.owasp.org/llmrisk/llm032025-supply-chain/> (abgerufen am 14.12.2026)
 - **[OWASP-LLM04]** OWASP: *LLM04:2025 Data and Model Poisoning.*
   <https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/>
   (abgerufen am 14.12.2026)
@@ -219,6 +222,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[Llama-Bench]** llama.cpp: *llama-bench.*
   <https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md>
   (abgerufen am 14.12.2026)
+- **[Llama-Lizenz]** llama.cpp: *LICENSE.*
+  <https://github.com/ggml-org/llama.cpp/blob/master/LICENSE> (abgerufen am 14.12.2026)
 - **[Llama-Quantize]** llama.cpp: *quantize.*
   <https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md>
   (abgerufen am 14.12.2026)
@@ -248,6 +253,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   (abgerufen am 14.12.2026)
 - **[Ollama-GPU]** Ollama: *Hardware support.* <https://docs.ollama.com/gpu>
   (abgerufen am 14.12.2026)
+- **[Ollama-Lizenz]** Ollama: *LICENSE.*
+  <https://github.com/ollama/ollama/blob/main/LICENSE> (abgerufen am 14.12.2026)
 - **[Ollama-Tools]** Ollama: *Tool calling.*
   <https://docs.ollama.com/capabilities/tool-calling> (abgerufen am 14.12.2026)
 - **[OpenWebUI]** Open WebUI: *Hardening Open WebUI.*

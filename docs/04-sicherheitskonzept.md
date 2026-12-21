@@ -51,6 +51,44 @@ Verzeichnis eines Administrators liegen.
 - Geheimnisse und Zugangsdaten werden nicht in Modellprompts oder ungeschützten
   Konfigurationsdateien abgelegt.
 
+## Offener Quellcode und Herkunft
+
+Die LLM-Laufzeit verarbeitet alle Eingaben und Antworten. Es muss deshalb
+nachvollziehbar sein, was sie mit diesen Daten macht. Ollama und llama.cpp sind Open
+Source: Ihr Quellcode ist öffentlich und steht unter der MIT-Lizenz [[Ollama-Lizenz]](90-anhang.md#quellenverzeichnis)
+[[Llama-Lizenz]](90-anhang.md#quellenverzeichnis). Für die Sicherheit hat das mehrere Vorteile:
+
+- **Prüfbar:** Jeder kann nachlesen, welche Daten verarbeitet und welche Verbindungen
+  aufgebaut werden.
+- **Nachvollziehbar:** Änderungen zwischen zwei Versionen sind öffentlich sichtbar.
+- **Selbst übersetzbar:** Das Programm kann aus dem geprüften Quellcode erzeugt werden.
+- **Unabhängig:** Wird ein Projekt eingestellt oder verändert es sich ungünstig, darf der
+  Code weitergeführt und angepasst werden.
+
+Offener Quellcode ist eine Voraussetzung für Prüfung, aber kein Nachweis von Sicherheit.
+Er kann Schwachstellen enthalten, und ein fertig heruntergeladenes Programm muss nicht
+mit dem veröffentlichten Code übereinstimmen. Netzwerkregeln und geringste Rechte bleiben
+daher auch bei Open-Source-Software nötig.
+
+Die Lizenz der Laufzeit sagt außerdem nichts über die übrigen Bestandteile aus:
+
+| Bestandteil | Was zu beachten ist |
+|---|---|
+| Laufzeit (Ollama, llama.cpp) | Quellcode offen, MIT-Lizenz |
+| Modelle | Jeweils eigene Lizenz; oft sind nur die Gewichte offen, nicht die Trainingsdaten |
+| Cloud-Modelle von Ollama | Online-Dienst, Eingaben verlassen die eigene Umgebung; lässt sich abschalten [[Ollama-FAQ]](90-anhang.md#quellenverzeichnis) |
+
+Ein Modell lässt sich nicht wie Quellcode durchlesen. Sein Verhalten geht aus den
+Gewichten nicht erkennbar hervor, und für seine Herkunft gibt es bisher keine
+verlässlichen Nachweise [[OWASP-LLM03]](90-anhang.md#quellenverzeichnis). Für Laufzeit und Modelle gelten deshalb folgende
+Regeln:
+
+- Laufzeiten mit offenem Quellcode werden bevorzugt.
+- Programme und Modelle werden nur aus den offiziellen Quellen der Anbieter bezogen.
+- Prüfsummen oder Signaturen werden kontrolliert, soweit sie verfügbar sind.
+- Version, Herkunft und Lizenz werden dokumentiert.
+- Sicherheitsupdates der Laufzeit werden zeitnah geprüft und eingespielt.
+
 ## Netzwerk und Fernzugriff
 
 Der Host wird im lokalen Netzwerk bereitgestellt. Die Adressierung wird je
