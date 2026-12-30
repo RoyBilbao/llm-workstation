@@ -45,6 +45,7 @@ Fähigkeiten des Speichersystems ab.
 | Agent | Anwendung, die ein Modell mit Werkzeugen und Aktionen verbindet |
 | API | Programmierschnittstelle zur Kommunikation zwischen Softwarekomponenten |
 | Basismodell | Modell nach dem Vortraining, noch nicht auf das Befolgen von Anweisungen trainiert |
+| Chat-Vorlage | Legt fest, wie Nachrichten mit Rollen zu einem einzigen Eingabetext für das Modell zusammengesetzt werden |
 | Client | Programm oder Gerät, das Anfragen an einen Server stellt |
 | CLI | Command Line Interface; Bedienung eines Programms über die Kommandozeile |
 | Container | Isolierte Ausführungsumgebung für Anwendungen, die typischerweise den Kernel des Host-Systems teilt |
@@ -54,6 +55,7 @@ Fähigkeiten des Speichersystems ab.
 | GGUF | Dateiformat, das Gewichte, Kennzahlen und Tokenizer eines Modells in einer Datei bündelt |
 | Greedy | Auswahlverfahren, bei dem immer das wahrscheinlichste nächste Token gewählt wird |
 | Host | System, auf dem die LLM-Laufzeit arbeitet |
+| In-Context Learning | Fähigkeit eines Modells, Anweisungen und Beispiele im Prompt aufzugreifen, ohne dass sich seine Gewichte ändern |
 | Inferenz | Anwendung eines trainierten Modells auf eine Eingabe |
 | Konnektor | Anbindung eines KI-Dienstes an einen anderen Dienst des Benutzers, etwa E-Mail oder Cloud-Speicher, mit dessen Rechten |
 | Kontextfenster | Anzahl der Token, die ein Modell gleichzeitig berücksichtigen kann |
@@ -74,6 +76,7 @@ Fähigkeiten des Speichersystems ab.
 | Sampling | Zufällige Auswahl des nächsten Tokens, gewichtet nach seiner Wahrscheinlichkeit |
 | Seed | Startwert eines Zufallsgenerators; gleicher Seed ergibt dieselbe Folge von Zufallszahlen |
 | Server | Programm, das auf Anfragen wartet und sie beantwortet; auch der Rechner, auf dem es läuft |
+| Skill | Datei mit Anweisungen und Hilfsmitteln, die ein Agent bei Bedarf in seinen Kontext lädt |
 | SSH | Verschlüsseltes Protokoll für Fernzugriff und Administration |
 | Temperatur | Einstellung, die steuert, wie stark der Zufall beim Sampling wirkt; nahe 0 entspricht Greedy |
 | Token | Kleinste Texteinheit, die ein Sprachmodell verarbeitet |
@@ -220,6 +223,9 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[Claude-Code-MCP]** Anthropic: *Claude Code: Connect Claude Code to tools via MCP.*
   <https://code.claude.com/docs/en/mcp>
   (abgerufen am 27.12.2026)
+- **[Claude-Code-Skills]** Anthropic: *Claude Code: Extend Claude with skills.*
+  <https://code.claude.com/docs/en/skills>
+  (abgerufen am 30.12.2026)
 - **[Claude-Code-Subagents]** Anthropic: *Claude Code: Create custom subagents.*
   <https://code.claude.com/docs/en/sub-agents>
   (abgerufen am 30.12.2026)
@@ -280,6 +286,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   (abgerufen am 14.12.2026)
 - **[Ollama-GPU]** Ollama: *Hardware support.* <https://docs.ollama.com/gpu>
   (abgerufen am 14.12.2026)
+- **[Ollama-Kontext]** Ollama: *Context length.* <https://docs.ollama.com/context-length>
+  (abgerufen am 30.12.2026)
 - **[Ollama-Lizenz]** Ollama: *LICENSE.*
   <https://github.com/ollama/ollama/blob/main/LICENSE> (abgerufen am 14.12.2026)
 - **[Ollama-Modelfile]** Ollama: *Modelfile Reference.*

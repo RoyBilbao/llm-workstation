@@ -210,6 +210,26 @@ Datei zusammen [[GGUF]](90-anhang.md#quellenverzeichnis). Die Datei nennt allerd
 Architektur. Die zugehörigen Rechenschritte muss die Laufzeit selbst beherrschen.
 Deshalb kann eine Laufzeit nicht jedes beliebige Modell ausführen.
 
+Die **Chat-Vorlage** verdient eine eigene Erklärung. Ein Modell verarbeitet nur
+fortlaufenden Text. Eine Chat-Anwendung schickt aber einzelne Nachrichten mit Rollen,
+etwa vom System, vom Benutzer und vom Assistenten. Die Vorlage legt fest, wie daraus ein
+einziger Text wird. Sie trennt die Rollen durch Sonderzeichen, die das Modell im Training
+kennengelernt hat. Vereinfacht und mit erfundenen Zeichen sieht das so aus:
+
+```text
+<|system|>Antworte kurz und auf Deutsch.<|ende|>
+<|benutzer|>Was ist die Hauptstadt von Frankreich?<|ende|>
+<|assistent|>
+```
+
+Das Modell setzt den Text nach der letzten Markierung fort. Diese Fortsetzung ist seine
+Antwort. Jede Modellfamilie verwendet eigene Zeichen. Die Vorlage steht deshalb in der
+Modelldatei, bei GGUF als optionaler Eintrag [[GGUF]](90-anhang.md#quellenverzeichnis). Bei Ollama kann sie im
+Modelfile mit der Anweisung `TEMPLATE` festgelegt werden [[Ollama-Modelfile]](90-anhang.md#quellenverzeichnis).
+Der LLM-Server liest sie beim Laden und wendet sie auf jede Chat-Anfrage an. Die
+Anwendung muss die Zeichen des Modells nicht kennen. Mit einer falschen Vorlage antwortet
+ein Modell schlecht oder unsinnig.
+
 ### Lässt sich eine Laufzeit selbst schreiben?
 
 Ja. Wer Gewichte, Architektur und Tokenizer kennt, kann die Schritte aus
@@ -329,7 +349,7 @@ Betriebssystem, weitere Dienste und gegebenenfalls eine VM ihren Anteil benötig
 Unter macOS gibt es außerdem einen Richtwert dafür, wie viel Speicher die GPU ohne
 Leistungseinbußen belegen kann [[Apple-Metal]](90-anhang.md#quellenverzeichnis).
 
-## Training und Anpassung
+## Wissen und Verhalten eines Modells
 
 ### Wie ein Sprachmodell trainiert wird
 
@@ -373,62 +393,238 @@ Für den lokalen Betrieb folgt daraus:
   Modell verankern, und Modelldateien können Schadcode enthalten [[OWASP-LLM04]](90-anhang.md#quellenverzeichnis).
   Modelle sollten deshalb nur aus vertrauenswürdigen Quellen stammen.
 
-### Fine-Tuning
+### Prompt und Kontext
 
-Beim Fine-Tuning wird ein bereits trainiertes Modell mit weiteren, meist deutlich
-kleineren Datenmengen nachtrainiert, um es an eine Aufgabe oder einen Stil anzupassen.
-Anders als bei einer Anweisung im Prompt ändert sich dabei das Verhalten des Modells
-dauerhaft.
+Der einfachste Weg, ein Modell zu steuern, ist seine Eingabe. Als **Prompt** wird hier
+die gesamte Eingabe bezeichnet, die das Modell bei einer Anfrage erhält.
 
-| Verfahren | Vorgehen | Aufwand |
-|---|---|---|
-| Vollständiges Fine-Tuning | Alle Parameter werden angepasst | Sehr hoher Speicherbedarf |
-| LoRA | Die ursprünglichen Gewichte bleiben unverändert, trainiert werden kleine Zusatzmatrizen | Deutlich geringer [[Hu21]](90-anhang.md#quellenverzeichnis) |
-| QLoRA | Wie LoRA, das Ausgangsmodell ist aber auf 4 Bit quantisiert | Nochmals geringer [[Dettmers23]](90-anhang.md#quellenverzeichnis) |
+#### Bestandteile
 
-Das Ergebnis von LoRA (Low-Rank Adaptation) ist ein kleiner **Adapter**, der zusammen
-mit dem Ausgangsmodell verwendet wird. Bei GPT-3 mit 175B war er 35 MB groß, das
-Modell selbst 350 GB [[Hu21]](90-anhang.md#quellenverzeichnis). Für ein Modell können daher mehrere Adapter
-vorgehalten werden.
+Die Anwendung setzt den Prompt meist aus mehreren Teilen zusammen. Der LLM-Server bringt
+sie mit der [Chat-Vorlage](#was-zu-einem-modell-gehört) in die Form, die das Modell
+erwartet:
 
-Mit QLoRA wird Fine-Tuning auch auf einzelnen Grafikkarten möglich: Ein Modell mit 33B
-ließ sich auf einer Karte mit 24 GB in weniger als zwölf Stunden anpassen, eines mit
-65B auf einer Karte mit 48 GB [[Dettmers23]](90-anhang.md#quellenverzeichnis). Für Apple Silicon unterstützt MLX beide
-Verfahren. Die Dokumentation nennt als Beispiel ein 7B-Modell auf einem Gerät mit
-32 GB [[MLX-LoRA]](90-anhang.md#quellenverzeichnis).
+- **Systemprompt:** Er legt Rolle, Regeln und Antwortformat fest, etwa „Antworte kurz
+  und auf Deutsch“. Er stammt von der Anwendung oder ihrem Betreiber. Bei Ollama lässt
+  er sich im Modelfile mit der Anweisung `SYSTEM` festlegen [[Ollama-Modelfile]](90-anhang.md#quellenverzeichnis).
+- **Gesprächsverlauf:** Das Modell merkt sich zwischen zwei Anfragen nichts. Damit es
+  frühere Nachrichten berücksichtigen kann, schickt die Anwendung den bisherigen Verlauf
+  bei jeder Anfrage erneut mit.
+- **Zusätzliche Inhalte:** eingefügte Dateien, Treffer einer
+  [Suche](#retrieval-augmented-generation) oder Ergebnisse von Werkzeugen.
+- **Aktuelle Frage** des Benutzers.
 
-Entscheidend sind gute Trainingsdaten. Zusätzlich werden getrennte Testdaten benötigt,
-um zu prüfen, ob das angepasste Modell tatsächlich besser geworden ist. Vertrauliche
-Inhalte sollten nur bewusst verwendet werden, weil das Modell sie später wiedergeben
-kann und sie sich nicht einfach wieder entfernen lassen.
+#### Beispiele im Prompt
+
+Ein Prompt kann neben Anweisungen auch **Beispiele** enthalten. Ein Prompt kann zum
+Beispiel zwei E-Mails mit ihrer Einordnung „Rechnung“ und „Termin“ zeigen und danach
+eine dritte zur Einordnung vorlegen. Große Modelle erkennen an solchen Beispielen, was
+verlangt ist, und wenden das Muster auf die neue Eingabe an. Bei Aufgaben mit mehreren
+Denkschritten hilft es, wenn die Beispiele auch die Zwischenschritte zeigen oder das
+Modell diese ausschreiben soll (Chain-of-Thought) [[Zhao26]](90-anhang.md#quellenverzeichnis).
+
+In der Forschung heißt diese Fähigkeit **In-Context Learning** [[Zhao26]](90-anhang.md#quellenverzeichnis).
+Der Name ist irreführend: Es wird nichts gelernt. Die Gewichte bleiben unverändert, und
+nach der Anfrage ist alles vergessen. Bei der nächsten Anfrage müssen die Beispiele
+erneut im Prompt stehen. In der Praxis spricht man deshalb auch von
+**Few-Shot-Prompting**, also einem Prompt mit wenigen Beispielen. Es ist eine Technik,
+den Prompt zu verbessern. Bemerkenswert ist nur, dass große Modelle das können, ohne
+eigens dafür trainiert worden zu sein.
+
+Auf derselben Fähigkeit beruhen **Skills**, wie sie etwa Claude Code kennt. Ein Skill ist
+eine Datei mit Anweisungen, oft mit Beispielen oder Hilfsdateien. Der Agent lädt ihren
+Inhalt erst in den Kontext, wenn er gebraucht wird [[Claude-Code-Skills]](90-anhang.md#quellenverzeichnis).
+Auch ein Skill ändert keine Gewichte. Er wirkt nur, solange sein Text im Kontext steht.
+
+#### Wer entscheidet, was in den Prompt kommt?
+
+Für Nutzen und Risiko ist entscheidend, wer den Inhalt des Prompts bestimmt:
+
+| Wer entscheidet? | Beispiele |
+|---|---|
+| Benutzer | Datei einfügen, Beispiele schreiben, Wissenssammlung an einen Chat hängen |
+| Programm nach festen Regeln | Systemprompt der Anwendung, Gesprächsverlauf, [feste Suche](#feste-oder-agentische-suche) bei RAG |
+| Modell | [Agentische Suche](#feste-oder-agentische-suche), Skills laden, [Werkzeuge](#wie-ein-agent-arbeitet) aufrufen |
+
+In den ersten beiden Fällen steht vorher fest, welche Quellen in den Prompt gelangen
+können. Im dritten Fall bestimmt das Modell selbst, was es liest. Darin liegt der
+Unterschied zwischen einer gewöhnlichen Anwendung und einem Agenten.
+
+#### Wie viel Information gehört in den Prompt?
+
+Mehr Information führt nicht automatisch zu besseren Antworten. Es kommt darauf an,
+dass sie zur Frage passt:
+
+- **Passende Inhalte helfen.** Fehlt die entscheidende Stelle, muss das Modell raten.
+- **Unpassende Inhalte schaden.** Sie lenken ab. Außerdem beachten Modelle bei langen
+  Eingaben vor allem Anfang und Ende und übersehen leicht, was in der Mitte steht
+  [[Gao23]](90-anhang.md#quellenverzeichnis).
+- **Länge kostet.** Jeder zusätzliche Abschnitt verlängert die Prompt-Verarbeitung und
+  damit die Wartezeit bis zum ersten Token. Er belegt zudem Speicher im
+  [KV-Cache](#kontext-und-kv-cache).
+- **Das Kontextfenster begrenzt.** Alle Teile zusammen und die Antwort müssen hineinpassen.
+  Was keinen Platz findet, kann das Modell nicht berücksichtigen. Wird ein Gespräch zu
+  lang, muss die Anwendung ältere Teile weglassen oder zusammenfassen.
+
+Beim Kontextfenster ist nicht nur das Modell maßgeblich, sondern auch die Einstellung der
+Laufzeit. Ollama wählt die Größe standardmäßig nach dem verfügbaren Grafikspeicher: rund
+4 000 Token bei weniger als 24 GiB, rund 32 000 Token bis 48 GiB und rund 256 000 Token
+darüber. Für
+Agenten, Websuche und Programmierwerkzeuge empfiehlt Ollama mindestens 64 000 Token. Ein
+größeres Kontextfenster benötigt mehr Speicher [[Ollama-Kontext]](90-anhang.md#quellenverzeichnis). Wer RAG
+oder einen Agenten betreibt, sollte diese Einstellung deshalb prüfen.
+
+Als Faustregel gilt: so viel wie nötig, so wenig wie möglich. Wenige passende Abschnitte
+sind besser als viele mittelmäßige.
+
+#### Grenzen
+
+Ein Prompt verändert das Modell nicht. Er wirkt nur für die jeweilige Anfrage und nur im
+Rahmen dessen, was das Modell bereits kann. Für die Sicherheit ist wichtig: Das Modell
+erhält alle Teile als fortlaufenden Text. Es kann Anweisungen des Betreibers nicht
+zuverlässig von Anweisungen unterscheiden, die in eingefügten Inhalten stehen. Darauf
+beruht die [Prompt Injection](#prompt-injection-und-vertrauensgrenzen). Ein Systemprompt
+ist deshalb keine Zugriffskontrolle [[OWASP-LLM07]](90-anhang.md#quellenverzeichnis).
 
 ### Retrieval-Augmented Generation
 
 Bei Retrieval-Augmented Generation (RAG) sucht die Anwendung vor der Antwort passende
 Textstellen in einer Wissensquelle und gibt sie dem Modell als Teil der Eingabe mit
-[[Lewis20]](90-anhang.md#quellenverzeichnis). Das Modell selbst bleibt unverändert.
+[[Lewis20]](90-anhang.md#quellenverzeichnis). Das Modell selbst bleibt unverändert. Es beantwortet die Frage
+so, als hätte der Benutzer die passenden Textstellen selbst in den Prompt kopiert.
 
-Eine einfache RAG-Anwendung arbeitet in drei Schritten [[Gao23]](90-anhang.md#quellenverzeichnis):
+Ein Beispiel: Auf die Frage „Wie viele Urlaubstage stehen mir zu?“ kann ein Modell nur
+raten, weil die Regelung eines bestimmten Betriebs nicht in seinen Trainingsdaten
+steht. Mit RAG findet die Anwendung den passenden Absatz im Personalhandbuch und gibt ihn
+mit. Das Modell formuliert die Antwort dann auf dieser Grundlage und kann den Absatz als
+Quelle nennen.
+
+#### Ablauf
+
+Eine einfache RAG-Anwendung arbeitet in zwei Phasen mit insgesamt drei Schritten
+[[Gao23]](90-anhang.md#quellenverzeichnis):
 
 1. **Indexierung:** Dokumente werden in Text umgewandelt und in Abschnitte zerlegt. Ein
-   Embedding-Modell berechnet für jeden Abschnitt einen Vektor, der in einer
-   Vektordatenbank gespeichert wird.
-2. **Suche:** Auch die Frage wird in einen Vektor umgerechnet. Gesucht werden die
-   Abschnitte, deren Vektoren ihm am ähnlichsten sind.
+   Embedding-Modell berechnet für jeden Abschnitt einen Vektor. Abschnitt und Vektor
+   werden in einer Vektordatenbank gespeichert. Das geschieht einmalig und erneut, wenn
+   sich Dokumente ändern.
+2. **Suche:** Bei jeder Anfrage wird auch die Frage in einen Vektor umgerechnet. Gesucht
+   werden die Abschnitte, deren Vektoren ihm am ähnlichsten sind.
 3. **Generierung:** Das Sprachmodell erhält die Frage zusammen mit den gefundenen
    Abschnitten und formuliert daraus eine Antwort.
 
-Ein **Embedding** ist die Darstellung eines Textes als Zahlenvektor. Texte mit
+![Ablauf von RAG: Indexierung vorab, Suche und Generierung bei jeder Anfrage](img/rag.svg)
+
+Am Ablauf sind also zwei verschiedene Modelle beteiligt: ein kleines Embedding-Modell
+für die Suche und das eigentliche Sprachmodell für die Antwort.
+
+#### Embeddings und Suche
+
+Ein **Embedding** ist die Darstellung eines Textes als Zahlenvektor. Je nach Modell hat
+er typischerweise 384 bis 1024 Stellen [[Ollama-Embeddings]](90-anhang.md#quellenverzeichnis). Texte mit
 ähnlicher Bedeutung erhalten ähnliche Vektoren. Dadurch werden auch Stellen gefunden,
-die andere Wörter als die Frage verwenden. Embedding-Modelle können ebenfalls lokal
-laufen, zum Beispiel über Ollama [[Ollama-Embeddings]](90-anhang.md#quellenverzeichnis).
+die andere Wörter als die Frage verwenden, etwa „Urlaubsanspruch“ statt „Urlaubstage“.
+Die Ähnlichkeit wird meist über den Winkel zwischen zwei Vektoren gemessen, die
+Kosinus-Ähnlichkeit. Für Indexierung und Suche muss dasselbe Embedding-Modell verwendet
+werden, sonst passen die Vektoren nicht zueinander [[Ollama-Embeddings]](90-anhang.md#quellenverzeichnis).
+Embedding-Modelle können ebenfalls lokal laufen, zum Beispiel über Ollama.
+
+Neben dieser Suche nach Bedeutung gibt es die klassische Suche nach Stichwörtern, etwa
+mit dem Verfahren BM25. Sie findet exakte Begriffe wie Produktnamen, Fehlercodes oder
+Paragrafen zuverlässiger. Beide Verfahren erfassen unterschiedliche Merkmale und lassen
+sich zu einer **hybriden Suche** kombinieren [[Gao23]](90-anhang.md#quellenverzeichnis).
+
+#### Zerlegung in Abschnitte
+
+Wie Dokumente zerlegt werden, beeinflusst das Ergebnis stark. Verbreitet sind Abschnitte
+mit einer festen Anzahl von Token, etwa 100, 256 oder 512 [[Gao23]](90-anhang.md#quellenverzeichnis):
+
+- **Große Abschnitte** enthalten mehr Zusammenhang, aber auch mehr Unpassendes. Sie
+  belegen mehr Platz im Kontextfenster.
+- **Kleine Abschnitte** sind genauer, verlieren aber leicht den Zusammenhang. Ein Satz
+  kann mitten im Gedanken abgeschnitten werden.
+
+Abhilfe schaffen überlappende Abschnitte oder das Verfahren, mit kleinen Abschnitten zu
+suchen und dem Modell zusätzlich die umgebenden Sätze mitzugeben. Ergänzend können
+Abschnitte **Metadaten** tragen, etwa Dateiname, Seitenzahl, Autor oder Datum. Damit
+lässt sich die Suche filtern, zum Beispiel auf aktuelle Dokumente
+[[Gao23]](90-anhang.md#quellenverzeichnis), und die Antwort kann ihre Quellen genau angeben.
+
+#### Verbesserungen
+
+Neben dieser einfachen Form beschreibt die Forschung verbesserte Abläufe mit Schritten
+vor und nach der Suche [[Gao23]](90-anhang.md#quellenverzeichnis):
+
+- **Frage umformulieren:** Eine unklare Frage wird vor der Suche präzisiert oder in
+  mehrere Teilfragen zerlegt.
+- **Neu sortieren (Reranking):** Ein weiteres Modell bewertet die Treffer genauer und
+  bringt die wichtigsten nach vorn.
+- **Kontext verdichten:** Unwichtige Teile der Treffer werden entfernt.
+
+Die beiden letzten Schritte haben einen Grund: Modelle beachten bei langen Eingaben vor
+allem Anfang und Ende und übersehen leicht, was in der Mitte steht. Zu viele Treffer
+können eine Antwort deshalb auch verschlechtern [[Gao23]](90-anhang.md#quellenverzeichnis).
+
+#### Feste oder agentische Suche
+
+RAG setzt keinen Agenten voraus. In der einfachen Form ist der Ablauf fest: Die Anwendung
+sucht vor jeder Antwort, und das Modell sieht nur die Treffer. So arbeitet zum Beispiel
+die Dateisuche in Open WebUI in der Voreinstellung [[OpenWebUI-Wissen]](90-anhang.md#quellenverzeichnis).
+Die Anwendung entscheidet dabei nicht frei, sondern folgt festen Regeln. Die eigentliche
+Entscheidung trifft der Benutzer oder Administrator, indem er eine Datei oder
+Wissenssammlung an den Chat hängt und die Zahl der Treffer einstellt.
+
+Gesucht wird mit der Frage, so wie sie formuliert wurde. Bei Folgefragen wie „Und wie ist
+es bei Teilzeit?“ fehlt der Bezug zur vorherigen Frage, und die Treffer werden schlecht.
+Manche Anwendungen formulieren die Frage deshalb vorher mit Hilfe des Gesprächsverlaufs
+um. Das ist eine der Verbesserungen, die im vorigen Abschnitt beschrieben sind.
+
+Die Suche kann einem Modell aber auch als [Werkzeug](#wie-ein-agent-arbeitet) angeboten
+werden, etwa über einen [MCP-Server](#model-context-protocol). Dann entscheidet das
+Modell, ob, wonach und wie oft gesucht wird. Es kann eine Frage umformulieren und erneut
+suchen, wenn die ersten Treffer nicht genügen. Die Forschung beschreibt solche
+wiederholten und vom Modell gesteuerten Suchen als iterative und adaptive Verfahren
+[[Gao23]](90-anhang.md#quellenverzeichnis).
+
+| | Feste Suche | Agentische Suche |
+|---|---|---|
+| Wer entscheidet über die Suche? | Die Anwendung, immer vor der Antwort | Das Modell, bei Bedarf und mehrfach |
+| Geeignet für | Klare Einzelfragen, etwa „Wie viele Urlaubstage stehen mir zu?“ | Fragen, die mehrere Schritte oder Quellen brauchen, und unklare Fragen |
+| Schwächen | Vage Fragen, Folgefragen und Fragen nach einem Überblick wie „Fasse das ganze Dokument zusammen“, für die eine Suche nur Bruchstücke liefert | Hoher Aufwand bei einfachen Fragen |
+| Aufwand | Eine Suche, ein Modellaufruf | Mehrere Modellaufrufe, lokal spürbar langsamer |
+| Abhängigkeit vom Modell | Gering | Hoch: Das Modell muss Werkzeuge zuverlässig aufrufen |
+| Vorhersagbarkeit | Hoch | Geringer |
+| Risiken | Unpassende Treffer | Zusätzlich: Das Modell lässt die Suche aus, oder gelesene Inhalte beeinflussen die nächste Suche |
+
+Für Fragen an Dokumente ist die feste Suche der einfachere und robustere Anfang. Die
+agentische Suche lohnt sich erst mit einem Modell, das Werkzeuge zuverlässig nutzt. Ob
+ein lokales Modell das leistet, lässt sich mit eigenen Tests prüfen.
+
+#### RAG oder langer Kontext?
+
+Viele Modelle verarbeiten heute Kontexte mit mehr als 200 000 Token. Ein einzelnes
+Dokument lässt sich deshalb oft vollständig in den Prompt geben. RAG bleibt trotzdem
+sinnvoll [[Gao23]](90-anhang.md#quellenverzeichnis):
+
+- Ein langer Kontext verlangsamt die Verarbeitung deutlich und belegt viel Speicher
+  (siehe [Kontext und KV-Cache](#kontext-und-kv-cache)). Bei RAG gelangen nur die
+  benötigten Abschnitte in die Eingabe.
+- RAG kann zeigen, auf welche Textstellen sich eine Antwort stützt.
+
+Open WebUI bietet beide Wege an: Standardmäßig gehen nur die passenden Abschnitte einer
+Datei an das Modell. Wahlweise kann der vollständige Text übergeben werden, etwa für
+einen kurzen Vertrag, der als Ganzes zusammengefasst werden soll
+[[OpenWebUI-Wissen]](90-anhang.md#quellenverzeichnis). Für eine große Dokumentensammlung bleibt RAG der
+einzige praktikable Weg.
+
+#### Grenzen und Sicherheit
 
 RAG hat mehrere Vorteile: Dokumente lassen sich jederzeit austauschen, ohne das Modell
-neu zu trainieren, und die Anwendung kann die verwendeten Textstellen anzeigen.
-Falsche Antworten werden seltener, aber nicht ausgeschlossen. Die Suche kann
-unpassende Abschnitte liefern oder wichtige übersehen, und das Modell kann trotzdem
-Inhalte erfinden [[Gao23]](90-anhang.md#quellenverzeichnis). Außerdem belegen die gefundenen Abschnitte Platz im
-Kontextfenster und verlängern die Prompt-Verarbeitung.
+neu zu trainieren, und die Anwendung kann die verwendeten Textstellen anzeigen. Falsche
+Antworten werden seltener, aber nicht ausgeschlossen. Die Suche kann unpassende
+Abschnitte liefern oder wichtige übersehen, und das Modell kann trotzdem Inhalte
+erfinden, die nicht in den Treffern stehen [[Gao23]](90-anhang.md#quellenverzeichnis). Außerdem belegen die
+gefundenen Abschnitte Platz im Kontextfenster und verlängern die Prompt-Verarbeitung.
 
 Für die Sicherheit sind zwei Punkte wichtig [[OWASP-LLM08]](90-anhang.md#quellenverzeichnis):
 
@@ -437,6 +633,132 @@ Für die Sicherheit sind zwei Punkte wichtig [[OWASP-LLM08]](90-anhang.md#quelle
   schützenswert, weil sich daraus Teile der Texte rekonstruieren lassen.
 - Dokumente können versteckte Anweisungen enthalten. RAG ist damit ein möglicher Weg
   für [Prompt Injection](#prompt-injection-und-vertrauensgrenzen).
+
+### Fine-Tuning
+
+Beim Fine-Tuning wird ein bereits trainiertes Modell mit weiteren, meist deutlich
+kleineren Datenmengen nachtrainiert, um es an eine Aufgabe oder einen Stil anzupassen.
+Anders als bei einer Anweisung im Prompt ändert sich dabei das Verhalten des Modells
+dauerhaft.
+
+#### Was beim Training im Speicher liegt
+
+Für das Training muss in jedem Fall das **gesamte Modell** im Speicher liegen, denn jede
+Eingabe läuft durch alle Schichten. Für jeden Parameter, der trainiert wird, kommen
+weitere Daten hinzu:
+
+- **Gradienten:** Sie geben an, in welche Richtung und wie stark ein Parameter geändert
+  werden soll. Für jeden trainierten Parameter gibt es einen Gradienten.
+- **Optimiererzustände:** Verbreitete Optimierer wie Adam merken sich für jeden
+  trainierten Parameter zusätzliche Werte aus den vorherigen Schritten.
+- **Zwischenergebnisse:** Die Ergebnisse der einzelnen Schichten werden für die
+  Berechnung der Gradienten zwischengespeichert.
+
+Beim vollständigen Fine-Tuning gilt das für alle Parameter. Deshalb übersteigt der
+Speicherbedarf die Größe des Modells um ein Vielfaches. Ein Modell mit 65B belegt mit
+16 Bit je Gewicht rund 130 GB. Das vollständige Fine-Tuning benötigt mehr als 780 GB
+Grafikspeicher [[Dettmers23]](90-anhang.md#quellenverzeichnis).
+
+Die Verfahren unterscheiden sich also nicht darin, ob das Modell geladen wird, sondern
+darin, wie genau es gespeichert ist und welche Parameter trainiert werden:
+
+| Verfahren | Ausgangsmodell im Speicher | Trainiert werden | Beispiel für den Speicherbedarf |
+|---|---|---|---|
+| Vollständiges Fine-Tuning | Vollständig, meist 16 Bit | Alle Parameter, mit Gradienten und Optimiererzuständen | 65B: über 780 GB [[Dettmers23]](90-anhang.md#quellenverzeichnis) |
+| LoRA | Vollständig, meist 16 Bit, eingefroren | Nur kleine Zusatzmatrizen, der Adapter | GPT-3 175B: 350 GB statt 1,2 TB [[Hu21]](90-anhang.md#quellenverzeichnis) |
+| QLoRA | Vollständig, 4 Bit, eingefroren | Nur der Adapter, in 16 Bit | 65B: unter 48 GB [[Dettmers23]](90-anhang.md#quellenverzeichnis) |
+
+#### Wie ein LoRA-Adapter funktioniert
+
+Ein Modell besteht zum großen Teil aus Gewichtsmatrizen. Eine Matrix mit 4096 Zeilen und
+4096 Spalten enthält rund 16,8 Millionen Werte. Vollständiges Fine-Tuning ändert jeden
+dieser Werte einzeln.
+
+LoRA (Low-Rank Adaptation) lässt die ursprüngliche Matrix W₀ unverändert. Die Änderung
+wird stattdessen als Produkt zweier schmaler Matrizen B · A dargestellt
+[[Hu21]](90-anhang.md#quellenverzeichnis). A hat 8 Zeilen und 4096 Spalten, B hat 4096 Zeilen und 8
+Spalten. Ihr Produkt hat wieder die Größe der Originalmatrix, enthält aber nur 2 · 4096 ·
+8 = 65 536 trainierbare Werte. Das sind etwa 0,4 % der Originalmatrix. Die Zahl 8 heißt
+**Rang** r. Bei GPT-3 genügte ein Rang von 1 oder 2, obwohl die Matrizen 12 288 Zeilen
+hatten [[Hu21]](90-anhang.md#quellenverzeichnis).
+
+Bei der Berechnung läuft die Eingabe x durch beide Wege, und die Ergebnisse werden
+addiert: h = W₀x + BAx. B beginnt mit lauter Nullen. Zu Beginn verhält sich das Modell
+deshalb genau wie das Original. Beim Training erhalten nur A und B Gradienten und
+Optimiererzustände [[Hu21]](90-anhang.md#quellenverzeichnis). Daraus ergibt sich die Ersparnis. LoRA wird
+meist nur auf einen Teil der Matrizen angewandt, in der Originalarbeit überwiegend auf
+zwei Matrizen der Attention-Schichten.
+
+![LoRA: Neben der eingefrorenen Gewichtsmatrix wird ein kleiner Adapter trainiert](img/lora.svg)
+
+Für den Adapter gibt es nach dem Training zwei Möglichkeiten:
+
+- **Getrennt halten:** Der Adapter wird beim Laden zum Ausgangsmodell hinzugefügt. Ein
+  Ausgangsmodell kann so viele Adapter bedienen. Bei GPT-3 war ein Adapter 35 MB groß,
+  das Modell 350 GB. Hundert Adapter hätten zusammen rund 354 GB belegt statt 35 TB für
+  hundert vollständige Kopien [[Hu21]](90-anhang.md#quellenverzeichnis).
+- **Verschmelzen:** Das Produkt B · A wird einmalig zu W₀ addiert. Es entsteht ein
+  normales Modell, das genauso schnell rechnet wie das Original
+  [[Hu21]](90-anhang.md#quellenverzeichnis). MLX bietet dafür einen eigenen Befehl an und kann das Ergebnis
+  für einige Modellfamilien als GGUF-Datei mit 16 Bit ausgeben [[MLX-LoRA]](90-anhang.md#quellenverzeichnis).
+
+#### LoRA und QLoRA
+
+QLoRA ist im Kern LoRA auf einem quantisierten Ausgangsmodell. Das Ausgangsmodell wird
+vor dem Training auf 4 Bit quantisiert und bleibt eingefroren. Der Adapter wird
+weiterhin mit 16 Bit trainiert. Für jede Berechnung werden die benötigten Gewichte
+kurzzeitig auf 16 Bit zurückgerechnet [[Dettmers23]](90-anhang.md#quellenverzeichnis).
+
+Damit die Qualität dabei nicht leidet, ergänzt QLoRA drei Techniken
+[[Dettmers23]](90-anhang.md#quellenverzeichnis):
+
+- **NF4:** ein 4-Bit-Zahlenformat, das an die typische Verteilung der Gewichte angepasst
+  ist;
+- **doppelte Quantisierung:** Auch die Hilfswerte der Quantisierung werden quantisiert.
+  Das spart rund 0,37 Bit je Parameter, bei einem Modell mit 65B etwa 3 GB;
+- **ausgelagerte Optimiererzustände:** Kurzzeitige Speicherspitzen werden in den
+  Hauptspeicher ausgelagert, statt das Training abzubrechen.
+
+In den Versuchen der Autoren erreichte QLoRA dieselbe Qualität wie Fine-Tuning mit
+16 Bit [[Dettmers23]](90-anhang.md#quellenverzeichnis). Ein Unterschied zu LoRA bleibt: Der Adapter wurde
+gegen das quantisierte Modell trainiert und passt am besten zu genau diesem. In MLX
+entscheidet das Ausgangsmodell über das Verfahren. Ist es quantisiert, wird QLoRA
+verwendet, sonst LoRA [[MLX-LoRA]](90-anhang.md#quellenverzeichnis).
+
+#### Fine-Tuning auf einzelnen Geräten
+
+Mit QLoRA wird Fine-Tuning auch auf einzelnen Grafikkarten möglich: Ein Modell mit 33B
+ließ sich auf einer Karte mit 24 GB in weniger als zwölf Stunden anpassen, eines mit
+65B auf einer Karte mit 48 GB [[Dettmers23]](90-anhang.md#quellenverzeichnis). Für Apple Silicon unterstützt
+MLX beide Verfahren. Die Dokumentation nennt als Beispiel ein 7B-Modell auf einem Gerät
+mit 32 GB [[MLX-LoRA]](90-anhang.md#quellenverzeichnis).
+
+#### Trainingsdaten
+
+Entscheidend sind gute Trainingsdaten. Zusätzlich werden getrennte Testdaten benötigt,
+um zu prüfen, ob das angepasste Modell tatsächlich besser geworden ist. Vertrauliche
+Inhalte sollten nur bewusst verwendet werden, weil das Modell sie später wiedergeben
+kann und sie sich nicht einfach wieder entfernen lassen.
+
+### Wer übernimmt welche Aufgabe?
+
+Prompt, RAG und Fine-Tuning sind keine Funktionen des LLM-Servers. Der Server rechnet nur
+mit dem Prompt, den er erhält, und liefert die Antwort zurück. Alles davor und danach
+erledigt die Anwendung, also zum Beispiel die Weboberfläche oder der Agent:
+
+| Aufgabe | Wer übernimmt sie? |
+|---|---|
+| Systemprompt, Gesprächsverlauf und Frage zusammenstellen | Anwendung. Ein Systemprompt kann auch im Modell hinterlegt sein, bei Ollama im Modelfile [[Ollama-Modelfile]](90-anhang.md#quellenverzeichnis). |
+| Prompt in die Form der Chat-Vorlage bringen, in Token zerlegen und die Antwort berechnen | LLM-Server |
+| Beispiele im Prompt verstehen (In-Context Learning) | Modell. Das ist eine Fähigkeit des Modells, keine Funktion der Software. Die Beispiele schreibt der Benutzer oder die Anwendung in den Prompt. |
+| Dokumente zerlegen, durchsuchen und Treffer einfügen (RAG) | Anwendung, etwa Open WebUI [[OpenWebUI-Wissen]](90-anhang.md#quellenverzeichnis). Der LLM-Server kann dafür Embeddings berechnen [[Ollama-Embeddings]](90-anhang.md#quellenverzeichnis). |
+| Werkzeuge ausführen | Anwendung. Das Modell schlägt den Aufruf nur vor [[Ollama-Tools]](90-anhang.md#quellenverzeichnis). |
+| Fine-Tuning | Ein eigenes Trainingswerkzeug, etwa MLX [[MLX-LoRA]](90-anhang.md#quellenverzeichnis). Der LLM-Server lädt danach nur das Ergebnis. |
+
+Diese Trennung entspricht dem bisherigen Bild: Der LLM-Server ist eine
+[Laufzeit](#wozu-dient-ollama), die Text annimmt und Text liefert. Wissen gelangt nur auf
+zwei Wegen zum Modell, durch das Training in die Gewichte oder durch die Anwendung in den
+Prompt.
 
 ### Prompt, RAG oder Fine-Tuning?
 
