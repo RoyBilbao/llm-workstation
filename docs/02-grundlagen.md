@@ -669,11 +669,29 @@ Dabei ist Folgendes zu beachten:
   das eigene Gerät. Für Konnektoren zu entfernten MCP-Servern beschreibt Anthropic das
   ausdrücklich [[Claude-Konnektoren]](90-anhang.md#quellenverzeichnis). Die gefundenen Inhalte gelangen als Kontext zum
   Modell des KI-Anbieters.
-- **Fremde Inhalte:** E-Mails und geteilte Dokumente stammen oft von Dritten. Sie können
-  versteckte Anweisungen enthalten, also eine indirekte
+- **Fremde Inhalte:** In ein Postfach kann jeder schreiben, der die Adresse kennt. Was
+  darin steht, kontrolliert der Benutzer nicht. Mit dem Konnektor gelangen diese Texte
+  als Eingabe zum Modell. Sie können versteckte Anweisungen enthalten, also eine indirekte
   [Prompt Injection](#prompt-injection-und-vertrauensgrenzen) [[Greshake23]](90-anhang.md#quellenverzeichnis).
+  Dasselbe gilt für geteilte Dokumente und Webseiten.
 - **Bestätigung:** Eine Rückfrage vor jeder Aktion begrenzt mögliche Schäden. Sie ersetzt
   aber nicht die Entscheidung, welche Rechte ein Konnektor überhaupt erhalten soll.
+
+OWASP beschreibt dazu ein Beispiel: Ein Assistent soll eingehende E-Mails
+zusammenfassen. Sein Konnektor kann aber auch E-Mails senden. Eine präparierte E-Mail
+bringt das Modell dazu, das Postfach nach vertraulichen Daten zu durchsuchen und sie an
+den Angreifer weiterzuleiten. Vermeiden ließe sich das durch einen Konnektor, der nur
+lesen kann, durch eine Anmeldung mit reinen Leserechten oder durch eine Freigabe jeder
+E-Mail durch den Benutzer [[OWASP-LLM06]](90-anhang.md#quellenverzeichnis).
+
+Konnektoren sind nicht auf den Webchat beschränkt. Wer Claude Code mit einem
+claude.ai-Konto nutzt, erhält die in claude.ai eingerichteten Konnektoren dort
+automatisch als Werkzeuge [[Claude-Code-MCP]](90-anhang.md#quellenverzeichnis). Eine Freigabe im
+Browser gilt damit auch für den Agenten in der Kommandozeile. Abschalten lässt sich das
+mit der Einstellung `disableClaudeAiConnectors`, für einzelne Projekte auch mit dem
+Befehl `/mcp` [[Claude-Code-MCP]](90-anhang.md#quellenverzeichnis). Ein solcher Agent verfügt dann
+über zwei Arten von Rechten: die des Benutzerkontos auf dem Rechner und die der
+Konnektoren in den verbundenen Diensten.
 
 Diese Arbeit nutzt keine Konnektoren eines Cloud-Anbieters. Ihr lokales Gegenstück sind
 [MCP-Server in der Agenten-VM](03-architektur.md#wissensquellen-und-mcp), die nur
@@ -685,7 +703,7 @@ Die Nutzungsformen lassen sich auf wenige Grundaufbauten zurückführen. Sie unt
 sich darin, wo das Modell und wo der Agent läuft. Die Farben bedeuten in allen
 Abbildungen dasselbe: Blau steht für den Benutzer, Gelb für Agent und Werkzeuge, Grün für
 die lokale Inferenz, Orange für Dienste eines Anbieters, Grau für Daten und Violett für
-eine VM.
+eine VM. Rot kennzeichnet fremde Inhalte und Stellen, an denen Schaden entstehen kann.
 
 **Chat im Terminal:** Der einfachste Aufbau besteht aus einem Kommandozeilenprogramm, dem
 LLM-Server und dem Modell. Bei Ollama ist der Befehl `ollama run` selbst ein solcher
@@ -697,15 +715,21 @@ schreiben: Es öffnet keine Dateien und führt keine Befehle aus.
 **Webchat in der Cloud:** Weboberfläche, LLM-Server und Modell betreibt der Anbieter. Der
 Browser überträgt, was der Benutzer eingibt oder hochlädt. Über
 [Konnektoren](#verbundene-dienste) kann der KI-Dienst zusätzlich auf andere Dienste des
-Benutzers zugreifen, etwa auf sein E-Mail-Postfach.
+Benutzers zugreifen, etwa auf sein E-Mail-Postfach. Sobald die Weboberfläche solche
+Werkzeuge im Auftrag des Modells aufruft, arbeitet sie selbst als
+[Agent](#wie-ein-agent-arbeitet). Die Agentenschleife läuft dann beim Anbieter.
 
 ![Webchat in der Cloud](img/arch-webchat.svg)
 
 **Lokaler Agent mit Cloud-Modell:** Der Agent läuft auf dem eigenen Rechner und führt
 dort Werkzeuge aus. Das Modell läuft beim Anbieter. Was der Agent liest, kann deshalb als
-Kontext ins Internet gelangen.
+Kontext ins Internet gelangen. Sind Konnektoren eingerichtet, erreicht derselbe Agent
+zusätzlich die verbundenen Dienste. Die Abbildung zeigt diesen Fall mit einem
+E-Mail-Postfach, in das auch fremde Absender schreiben. Die roten Ziffern markieren die
+beiden Stellen, an denen Schaden entstehen kann (siehe
+[Wo Schaden entstehen kann](#wo-schaden-entstehen-kann)).
 
-![Lokaler Agent mit Cloud-Modell, zum Beispiel Claude Code](img/arch-agent-cloud.svg)
+![Lokaler Agent mit Cloud-Modell und Konnektor, zum Beispiel Claude Code](img/arch-agent-cloud.svg)
 
 **Agent und Modell lokal:** Auch LLM-Server und Modell laufen auf dem eigenen Rechner.
 Der Agent spricht den Server über eine lokale API an. Durch das Modell verlassen keine
@@ -814,11 +838,49 @@ hängt von Tarif und Einstellungen ab und ist vor der Nutzung zu prüfen.
 Umgekehrt garantiert eine lokale Laufzeit nicht, dass jedes Modell lokal läuft: Ollama
 bietet auch Cloud-Modelle an. Diese Funktion lässt sich abschalten [[Ollama-FAQ]](90-anhang.md#quellenverzeichnis).
 
+### Wo Schaden entstehen kann
+
+Ein Modell erzeugt nur Text. Es kann selbst keine Datei löschen und keine E-Mail
+versenden. Schaden entsteht erst dort, wo ein Programm aus diesem Text eine Aktion macht.
+In den gezeigten Aufbauten sind das zwei Stellen:
+
+1. **Rechte des Agenten:** Die Werkzeuge auf dem Rechner lesen, ändern und löschen
+   Dateien, führen Befehle aus und nutzen das Netzwerk. Sie können alles, was das
+   Benutzerkonto darf.
+2. **Rechte der Konnektoren:** Ein Konnektor liest, ändert und versendet Daten in den
+   verbundenen Diensten. Er kann alles, was der Benutzer dort darf.
+
+Über beide Stellen können Daten auch abfließen, etwa durch einen Befehl, der eine Datei
+ins Internet lädt, oder durch eine weitergeleitete E-Mail. OWASP nennt als Ursachen
+überzählige Funktionen, zu weite Rechte und zu viel Selbstständigkeit
+[[OWASP-LLM06]](90-anhang.md#quellenverzeichnis).
+
+Ausgelöst werden kann ein Schaden durch Fehler des Modells, vor allem aber durch fremde
+Inhalte. Alles, was der Agent liest, wird zur Eingabe des Modells: E-Mails, Webseiten,
+geteilte Dokumente oder Dateien aus fremden Quellen. Der Benutzer kontrolliert diese
+Inhalte nicht. Gefährlich wird die Lage, wenn ein Agent zugleich fremde Inhalte liest,
+private Daten erreicht und nach außen handeln kann.
+
+Diese Überlegung hängt nicht von einem bestimmten Anbieter ab. Sie folgt aus dem Aufbau
+jedes Agenten: Das Modell schlägt vor, das Programm handelt mit den Rechten, die es
+erhalten hat. Sie gilt für Webchats mit Konnektoren, für Agenten in der Kommandozeile und
+ebenso für einen lokalen Agenten mit lokalem Modell. Ein lokales Modell verhindert nur
+den Abfluss an den Modellanbieter, nicht den Schaden durch Werkzeuge.
+
+Bei einem Agenten mit Konnektoren sind nicht zwei Agenten hintereinandergeschaltet. Es
+ist ein Agent, der zwei Arten von Rechten hält. Beim Webchat liegt dieser Agent beim
+Anbieter, bei Claude Code auf dem eigenen Rechner.
+
+Wirksam begrenzen lässt sich ein Schaden deshalb nur an diesen beiden Stellen. Jedes
+Werkzeug und jeder Konnektor erhält nur die Funktionen und Rechte, die die Aufgabe
+erfordert. Ob eine Aktion erlaubt ist, entscheidet das Zielsystem und nicht das Modell.
+Folgenreiche Aktionen gibt ein Mensch frei [[OWASP-LLM06]](90-anhang.md#quellenverzeichnis).
+
 ### Folgerungen für die Architektur
 
 Ein lokales Modell löst nur einen Teil des Problems. Es verhindert, dass Eingaben an
 einen Modellanbieter gelangen. Es verhindert nicht, dass ein Agent mit zu weiten
-Rechten Dateien verändert, löscht oder weitergibt. Daraus ergeben sich vier
+Rechten Dateien verändert, löscht oder weitergibt. Daraus ergeben sich fünf
 Anforderungen:
 
 1. Das Modell läuft lokal, damit Eingaben in der eigenen Umgebung bleiben.
@@ -827,5 +889,79 @@ Anforderungen:
 3. Der Agent läuft nicht im persönlichen Benutzerkonto, sondern in einer eigenen VM.
 4. Die VM bindet keine allgemeinen Host-Verzeichnisse ein. Daten werden einzeln
    freigegeben.
+5. Rechte werden in Schichten gekapselt. Das Modell hat keine Rechte, der Agent nur die
+   seiner VM, und jedes Werkzeug nur die Rechte, die es für seine Aufgabe braucht, etwa
+   nur Lesezugriff auf ein Postfach. Wird eine Schicht getäuscht, begrenzt die nächste
+   den Schaden.
 
-Das folgende Kapitel entwickelt daraus die [Architektur](03-architektur.md).
+## Multi-Agenten-Systeme
+
+Bisher war von einem einzelnen Agenten die Rede. Ein **Multi-Agenten-System** verteilt
+eine Aufgabe auf mehrere Agenten. Jeder hat eine eigene Schleife, einen eigenen Kontext
+und oft eigene Werkzeuge und Rechte. Das kann der Arbeitsteilung dienen, aber auch der
+Sicherheit: Rechte lassen sich auf mehrere Agenten verteilen, statt sie in einem zu
+bündeln.
+
+### Ansätze
+
+**Hauptagent mit Unteragenten:** Ein Hauptagent zerlegt die Aufgabe und gibt Teile an
+Unteragenten ab. Diese arbeiten in einem eigenen Kontextfenster und liefern nur ein
+Ergebnis zurück. In Claude Code erhält jeder Unteragent einen eigenen Systemprompt und
+eine eigene Auswahl an Werkzeugen [[Claude-Code-Subagents]](90-anhang.md#quellenverzeichnis). Alle
+laufen aber im selben Programm auf demselben Rechner.
+
+**Agenten auf verschiedenen Systemen:** Ein Agent beauftragt einen anderen, der auf einem
+anderen Rechner oder bei einem anderen Anbieter läuft und eigene Rechte hat. Dafür gibt
+es eigene Protokolle, etwa das Agent2Agent-Protokoll (A2A). Die Agenten tauschen dabei
+nur Aufgaben und Ergebnisse aus, nicht ihre internen Pläne oder Werkzeuge
+[[A2A]](90-anhang.md#quellenverzeichnis). A2A ergänzt [MCP](#model-context-protocol): MCP verbindet
+einen Agenten mit Werkzeugen und Daten, A2A verbindet Agenten miteinander. Ein Agent,
+der über A2A eine Aufgabe erhält, kann sie selbst wieder mit MCP-Werkzeugen erledigen
+[[A2A]](90-anhang.md#quellenverzeichnis).
+
+**Getrennte Rollen gegen Prompt Injection:** Das **Dual-LLM-Muster** trennt Lesen und
+Handeln [[Willison23]](90-anhang.md#quellenverzeichnis):
+
+- Ein **privilegiertes Modell** nimmt nur Anweisungen des Benutzers entgegen und darf
+  Werkzeuge aufrufen. Fremde Inhalte sieht es nie.
+- Ein **isoliertes Modell** verarbeitet fremde Inhalte, etwa eine E-Mail. Es hat keine
+  Werkzeuge.
+- Ein gewöhnliches Programm vermittelt zwischen beiden. Es speichert die Ergebnisse
+  des isolierten Modells in Variablen. Das privilegierte Modell sieht nur deren Namen,
+  nie den Inhalt.
+
+Eine präparierte E-Mail erreicht so nur das Modell, das nichts tun kann. Das Verfahren
+**CaMeL** baut diesen Gedanken aus. Aus der Anfrage des Benutzers entsteht vorab ein
+fester Ablauf, den fremde Daten nicht mehr verändern können. Zusätzlich trägt jeder Wert
+die Angabe, woher er stammt. Regeln legen fest, wohin solche Werte beim Aufruf eines
+Werkzeugs fließen dürfen [[Debenedetti25]](90-anhang.md#quellenverzeichnis). In einem Test mit
+Agentenaufgaben löste CaMeL 77 % der Aufgaben mit nachweisbarer Sicherheit, gegenüber
+84 % ohne Schutz [[Debenedetti25]](90-anhang.md#quellenverzeichnis). Mehr Sicherheit kostet hier also etwas
+Leistungsfähigkeit.
+
+**Planer und Ausführer:** Ein Agent plant die Schritte, ein zweiter führt sie mit eng
+begrenzten Rechten aus. Dazwischen kann eine Prüfung oder eine Freigabe durch den
+Benutzer liegen.
+
+### Vor- und Nachteile
+
+| Vorteile | Nachteile |
+|---|---|
+| Jeder Agent hält nur die Rechte für seinen Teil. Wird einer getäuscht, bleibt der Schaden auf seinen Bereich begrenzt. | Die Ausgabe eines Agenten ist für den nächsten wieder eine Eingabe. Eine eingeschleuste Anweisung kann so von Agent zu Agent wandern. |
+| Lesen und Handeln lassen sich trennen. Damit fällt die gefährliche Kombination aus fremden Inhalten, privaten Daten und Aktionen auseinander ([Wo Schaden entstehen kann](#wo-schaden-entstehen-kann)). | Jeder Agent braucht eine Schnittstelle, eine Anmeldung und eigene Rechte. Mehr Teile bedeuten mehr Angriffsfläche und mehr Fehler in der Konfiguration. |
+| Ein Agent kann dort arbeiten, wo die Daten liegen, und nur Ergebnisse weitergeben. | Welcher Agent welche Aktion veranlasst hat, ist schwerer nachzuvollziehen. Missversteht ein Agent die Aufgabe, arbeiten die folgenden mit dem Fehler weiter. |
+| Jeder Agent erhält nur einen Ausschnitt der Aufgabe. Das schont das Kontextfenster, gerade bei lokalen Modellen. | Jeder Agent stellt eigene Anfragen an ein Modell. Das kostet Zeit und Rechenleistung. Lokal teilen sich alle Agenten dieselbe Hardware. |
+
+Eine Kette von Agenten ist nicht von selbst sicherer als ein einzelner Agent. OWASP nennt
+einen kompromittierten Agenten im Verbund ausdrücklich als mögliche Ursache für zu
+weitreichende Aktionen [[OWASP-LLM06]](90-anhang.md#quellenverzeichnis). Die Trennung wirkt nur, wenn ein
+Agent die Ausgaben eines anderen als Daten behandelt und nicht als Anweisungen, und wenn
+jeder Agent selbst eng begrenzt ist. Sonst entstehen lediglich mehr Stellen, an denen
+Schaden entstehen kann.
+
+Diese Arbeit beginnt deshalb mit einem einzelnen Agenten in einer VM, dessen Werkzeuge
+eng begrenzt sind. Die Schichtung liegt damit zunächst in den Werkzeugen und nicht in
+mehreren Agenten. Eine Trennung nach dem Dual-LLM-Muster ist ein möglicher späterer
+Ausbau, sobald ein Agent fremde Inhalte wie E-Mails verarbeiten soll.
+
+Das folgende Kapitel entwickelt aus diesen Grundlagen die [Architektur](03-architektur.md).

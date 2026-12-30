@@ -62,6 +62,7 @@ Fähigkeiten des Speichersystems ab.
 | MCP | Model Context Protocol; offenes Protokoll zur Anbindung von Daten und Werkzeugen |
 | Modelllaufzeit | Programm, das Modelle lädt, ausführt und über eine Schnittstelle bereitstellt, zum Beispiel Ollama |
 | MoE | Mixture of Experts; Modellarchitektur, die je Token nur einen Teil der Gewichte nutzt |
+| Multi-Agenten-System | System, in dem mehrere Agenten mit eigenem Kontext und eigenen Rechten eine Aufgabe gemeinsam bearbeiten |
 | Open Source | Software mit öffentlichem Quellcode, die jeder nutzen, ändern und weitergeben darf |
 | Parameter | Im Training gelernte Zahlenwerte eines Modells, auch Gewichte genannt |
 | Prompt Injection | Manipulation eines Modells durch speziell formulierte Eingaben oder Inhalte |
@@ -88,6 +89,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 
 ### Wissenschaftliche Veröffentlichungen
 
+- **[Debenedetti25]** E. Debenedetti u. a.: *Defeating Prompt Injections by Design.*
+  2025. <https://arxiv.org/abs/2503.18813>
 - **[Dettmers23]** T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer: *QLoRA:
   Efficient Finetuning of Quantized LLMs.* 2023. <https://arxiv.org/abs/2305.14314>
 - **[Gao23]** Y. Gao u. a.: *Retrieval-Augmented Generation for Large Language Models:
@@ -156,6 +159,10 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[OWASP-LLM08]** OWASP: *LLM08:2025 Vector and Embedding Weaknesses.*
   <https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/>
   (abgerufen am 14.12.2026)
+- **[Willison23]** S. Willison: *The Dual LLM pattern for building AI assistants that
+  can resist prompt injection.* 2023.
+  <https://simonwillison.net/2023/Apr/25/dual-llm-pattern/>
+  (abgerufen am 30.12.2026)
 
 ### Apple
 
@@ -190,6 +197,9 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 
 ### Software und Hardware
 
+- **[A2A]** A2A Project: *Agent2Agent (A2A) Protocol Specification.*
+  <https://a2a-protocol.org/latest/specification/>
+  (abgerufen am 30.12.2026)
 - **[ChatGPT-Apps]** OpenAI: *Connected apps in ChatGPT.*
   <https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt>
   (abgerufen am 21.12.2026)
@@ -199,6 +209,12 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[Claude-Code-Daten]** Anthropic: *Claude Code: Data usage.*
   <https://code.claude.com/docs/en/data-usage>
   (abgerufen am 14.12.2026)
+- **[Claude-Code-MCP]** Anthropic: *Claude Code: Connect Claude Code to tools via MCP.*
+  <https://code.claude.com/docs/en/mcp>
+  (abgerufen am 27.12.2026)
+- **[Claude-Code-Subagents]** Anthropic: *Claude Code: Create custom subagents.*
+  <https://code.claude.com/docs/en/sub-agents>
+  (abgerufen am 30.12.2026)
 - **[Claude-Code-Sandbox]** Anthropic: *Claude Code: Bash sandboxing overview.*
   <https://code.claude.com/docs/en/sandboxing>
   (abgerufen am 14.12.2026)
