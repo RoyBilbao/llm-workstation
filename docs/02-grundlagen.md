@@ -321,6 +321,48 @@ spekulatives Decoding können diese einfache Abschätzung durchbrechen: Ein klei
 Modell schlägt mehrere Token vor, die das große Modell gemeinsam prüft
 [[Leviathan23]](90-anhang.md#quellenverzeichnis).
 
+#### Einfluss der Eingabelänge
+
+Die Inferenz läuft in zwei Phasen ab, die unterschiedlich begrenzt sind
+[[Yuan24]](90-anhang.md#quellenverzeichnis):
+
+1. **Prompt-Verarbeitung (Prefill):** Die gesamte Eingabe wird auf einmal verarbeitet,
+   und der KV-Cache wird gefüllt. Diese Phase läuft nur einmal je Anfrage. Bei längeren
+   Eingaben ist sie vor allem durch die Rechenleistung begrenzt. Ihre Dauer wächst mit der
+   Zahl der Eingabe-Token und bestimmt die Wartezeit bis zum ersten Token.
+2. **Generierung (Decode):** Für jedes neue Token wiederholt sich die Berechnung. Sie ist
+   durch die Speicherbandbreite begrenzt.
+
+Bei der Generierung werden je Token nicht nur die Gewichte gelesen, sondern auch der
+[KV-Cache](#kontext-und-kv-cache) aller bisherigen Token. Die Obergrenze lautet deshalb
+genauer:
+
+```text
+Token pro Sekunde ≤ Speicherbandbreite / (gelesene Gewichte + KV-Cache) pro Token
+```
+
+Mit wachsendem Kontext sinkt also auch die Geschwindigkeit der Ausgabe. Ein Rechenbeispiel
+für Llama 3 8B: Das Modell hat 32 Schichten mit je 8 Key-Value-Köpfen der Größe 128
+[[Llama3]](90-anhang.md#quellenverzeichnis). Je Token speichert der KV-Cache damit 2 × 32 × 8 × 128 Werte. Mit
+16 Bit je Wert sind das rund 128 KB. Die Gewichte belegen mit 4-Bit-Quantisierung etwa
+5 GB:
+
+| Kontext | KV-Cache | Gelesene Daten je Token | Obergrenze relativ |
+|---|---|---|---|
+| 1 000 Token | rund 0,13 GB | rund 5,1 GB | rund 100 % |
+| 32 000 Token | rund 4 GB | rund 9 GB | rund 55 % |
+
+Die Rechnung lässt den zusätzlichen Rechenaufwand und Optimierungen der Laufzeit außer
+Acht. Sie zeigt aber die Richtung: Bei kurzen Eingaben spielt der KV-Cache kaum eine
+Rolle, bei langen Eingaben kann er die Ausgabe fast halbieren. Bei großen Modellen ist
+der Effekt relativ kleiner, weil die Gewichte stärker überwiegen. Passt der KV-Cache nicht
+mehr in den schnellen Speicher, bricht die Geschwindigkeit deutlich stärker ein.
+
+Ein langer Prompt kostet damit zweimal: zuerst Wartezeit bei der Prompt-Verarbeitung,
+danach eine langsamere Ausgabe.
+
+#### Mixture of Experts
+
 Bei **Mixture-of-Experts-Modellen** (MoE) wird je Token nur ein Teil der Gewichte
 verwendet. Sie können deshalb schneller sein, als ihre Gesamtgröße vermuten lässt.
 Im Speicher liegen müssen in der Regel trotzdem alle Gewichte. Mixtral 8x7B nutzt

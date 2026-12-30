@@ -72,6 +72,15 @@ nicht die Hardware allein.
 | Codegenerierung | Mittel | Lang | Dauerhafte Generierung |
 | Langer Kontext | Sehr lang | Mittel | Einfluss des KV-Cache |
 
+Die Geschwindigkeit der Generierung hängt von der Länge des bereits vorhandenen Kontexts
+ab (siehe [Einfluss der Eingabelänge](02-grundlagen.md#einfluss-der-eingabelänge)).
+Zusätzlich zu den Szenarien wird sie deshalb in einer Messreihe über mehrere
+Kontextlängen erfasst, etwa 0, 1 000, 8 000, 32 000 und 64 000 Token. `llama-bench`
+unterstützt das mit der Option `-d`, die den KV-Cache vor jedem Test mit der angegebenen
+Zahl von Token füllt [[Llama-Bench]](90-anhang.md#quellenverzeichnis). Bei Ollama muss das Kontextfenster
+dafür ausreichend groß eingestellt sein. Ein Token-pro-Sekunde-Wert ohne Angabe der
+Kontextlänge ist nicht vergleichbar.
+
 Konkrete Modelle, Prompts und Token-Anzahlen werden vor der ersten Messung
 festgelegt.
 
