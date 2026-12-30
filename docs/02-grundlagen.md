@@ -65,7 +65,8 @@ Frankreich?“ geschieht:
    Wahrscheinlichkeit für jedes mögliche nächste Token.
 5. **Token auswählen:** Die Laufzeit wählt ein Token aus und hängt es an den bisherigen
    Text an. Je nach Einstellung ist das immer das wahrscheinlichste oder eine
-   Zufallsauswahl, bei der wahrscheinliche Token bevorzugt werden [[Zhao26]](90-anhang.md#quellenverzeichnis).
+   Zufallsauswahl, bei der wahrscheinliche Token bevorzugt werden [[Zhao26]](90-anhang.md#quellenverzeichnis)
+   (siehe [Auswahl des nächsten Tokens](#auswahl-des-nächsten-tokens)).
 6. **Wiederholen:** Die Schritte 4 und 5 laufen erneut ab, bis das Modell ein
    Ende-Zeichen liefert oder eine Längengrenze erreicht ist.
 7. **Antwort ausgeben:** Die Nummern werden wieder in Text umgewandelt. Das geschieht
@@ -84,6 +85,45 @@ Nach Schritt 4 könnte das Ergebnis vereinfacht so aussehen. Die Werte sind erfu
 Das Modell schlägt die Antwort also nicht in einer Datenbank nach. Es berechnet, welche
 Fortsetzung nach seinem Training am wahrscheinlichsten ist. Deshalb kann eine Antwort
 überzeugend klingen und trotzdem falsch sein.
+
+### Auswahl des nächsten Tokens
+
+Schritt 4 liefert bei gleicher Eingabe im Prinzip immer dieselben Wahrscheinlichkeiten.
+Ob auch dieselbe Antwort entsteht, entscheidet Schritt 5. Dafür gibt es zwei
+Grundverfahren [[Zhao26]](90-anhang.md#quellenverzeichnis):
+
+- **Greedy:** Die Laufzeit nimmt immer das wahrscheinlichste Token, im Beispiel also
+  „Paris“. Gleiche Eingaben führen dann im Prinzip zu gleichen Antworten.
+- **Sampling:** Die Laufzeit zieht ein Token zufällig, gewichtet nach den
+  Wahrscheinlichkeiten. Im Beispiel kommt meist „Paris“, gelegentlich aber auch „Die“.
+  Weil jedes gewählte Token in die folgenden Schritte eingeht, können zwei Antworten
+  danach ganz unterschiedlich weiterlaufen.
+
+Zwei Einstellungen steuern das Sampling:
+
+- **Temperatur:** Sie verändert die Verteilung vor dem Ziehen. Eine niedrige Temperatur
+  verstärkt die Unterschiede, sodass wahrscheinliche Token noch häufiger gewählt werden.
+  Bei einer Temperatur nahe 0 entspricht das Sampling dem Greedy-Verfahren. Eine hohe
+  Temperatur gleicht die Wahrscheinlichkeiten an, die Antworten werden vielfältiger, aber
+  auch fehleranfälliger [[Zhao26]](90-anhang.md#quellenverzeichnis). Ollama verwendet standardmäßig
+  eine Temperatur von 0,8 [[Ollama-Modelfile]](90-anhang.md#quellenverzeichnis).
+- **Seed:** Der Zufall beim Ziehen stammt aus einem Zufallsgenerator. Der Seed ist dessen
+  Startwert. Mit einem festen Seed zieht der Generator jedes Mal dieselbe Folge von
+  Zufallszahlen. Laut Ollama erzeugt ein festgelegter Seed für denselben Prompt denselben
+  Text [[Ollama-Modelfile]](90-anhang.md#quellenverzeichnis).
+
+Weitere Verfahren wie Top-k oder Top-p schließen sehr unwahrscheinliche Token von
+vornherein aus [[Zhao26]](90-anhang.md#quellenverzeichnis). Chat-Anwendungen nutzen meist Sampling, weil
+die Antworten dann natürlicher wirken. Deshalb liefert dieselbe Frage oft
+unterschiedlich formulierte Antworten.
+
+Auch Greedy-Auswahl und fester Seed garantieren keine völlig gleichen Ergebnisse.
+Gleitkommazahlen werden gerundet, deshalb hängt das Ergebnis einer Summe von der
+Reihenfolge der Additionen ab. Ein Server, der mehrere Anfragen gemeinsam verarbeitet,
+rechnet je nach Anzahl dieser Anfragen in anderer Reihenfolge. Das Ergebnis einer Anfrage
+hängt dann von der Auslastung des Servers ab [[He25]](90-anhang.md#quellenverzeichnis). Liegen zwei Token
+fast gleichauf, kann eine winzige Abweichung die Auswahl kippen. Auch eine andere Version
+der Laufzeit, eine andere Quantisierung oder andere Hardware kann die Ausgabe verändern.
 
 ### Warum das Modell im Arbeitsspeicher liegt
 

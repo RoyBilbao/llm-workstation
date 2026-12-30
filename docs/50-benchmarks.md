@@ -49,6 +49,16 @@ Für einen fairen Vergleich gelten folgende Regeln:
 - Messung mit kaltem und mit bereits geladenem Modell getrennt ausweisen;
 - Zwischenspeicherung von Prompts berücksichtigen oder abschalten.
 
+Die Ausgabe eines Modells ist nicht in jedem Fall reproduzierbar (siehe
+[Auswahl des nächsten Tokens](02-grundlagen.md#auswahl-des-nächsten-tokens)). Für die
+Textgenerierung gilt deshalb:
+
+- Temperatur, Seed und gegebenenfalls Top-k und Top-p werden festgelegt und angegeben.
+- Für Geschwindigkeitsmessungen wird eine feste Ausgabelänge vorgegeben, damit
+  unterschiedliche Antworten die Messung nicht verfälschen.
+- Bei Qualitätsvergleichen werden mehrere Durchläufe ausgewertet. Ein einzelner
+  Durchlauf gilt nicht als Ergebnis, auch nicht mit Temperatur 0.
+
 Nutzen zwei Plattformen unterschiedliche Laufzeiten oder Modellformate, wird dies
 angegeben. Das Ergebnis vergleicht dann die Kombination aus Hardware und Software,
 nicht die Hardware allein.
@@ -70,6 +80,7 @@ festgelegt.
 - Plattform mit Prozessor, Grafikkarte und Speicher;
 - Betriebssystem und Treiberversion;
 - LLM-Laufzeit mit Version und Einstellungen;
+- Einstellungen der Textgenerierung: Temperatur, Seed, Top-k, Top-p;
 - Modell, Version, Format und Quantisierung;
 - Kontextlänge und Testszenario;
 - Anzahl der Durchläufe;

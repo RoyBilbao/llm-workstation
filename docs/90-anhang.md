@@ -52,6 +52,7 @@ Fähigkeiten des Speichersystems ab.
 | Fine-Tuning | Weiteres Training eines vorhandenen Modells für eine Aufgabe oder einen Stil |
 | Geringste Rechte (Least Privilege) | Prinzip, nach dem ein Benutzer oder Prozess nur die minimal notwendigen Rechte erhält |
 | GGUF | Dateiformat, das Gewichte, Kennzahlen und Tokenizer eines Modells in einer Datei bündelt |
+| Greedy | Auswahlverfahren, bei dem immer das wahrscheinlichste nächste Token gewählt wird |
 | Host | System, auf dem die LLM-Laufzeit arbeitet |
 | Inferenz | Anwendung eines trainierten Modells auf eine Eingabe |
 | Konnektor | Anbindung eines KI-Dienstes an einen anderen Dienst des Benutzers, etwa E-Mail oder Cloud-Speicher, mit dessen Rechten |
@@ -70,8 +71,11 @@ Fähigkeiten des Speichersystems ab.
 | RAG | Retrieval-Augmented Generation; Antworten mit zuvor gesuchten Textstellen |
 | RAM | Arbeitsspeicher; schneller Speicher, dessen Inhalt beim Ausschalten verloren geht |
 | Sandbox | Technisch eingeschränkte Ausführungsumgebung |
+| Sampling | Zufällige Auswahl des nächsten Tokens, gewichtet nach seiner Wahrscheinlichkeit |
+| Seed | Startwert eines Zufallsgenerators; gleicher Seed ergibt dieselbe Folge von Zufallszahlen |
 | Server | Programm, das auf Anfragen wartet und sie beantwortet; auch der Rechner, auf dem es läuft |
 | SSH | Verschlüsseltes Protokoll für Fernzugriff und Administration |
+| Temperatur | Einstellung, die steuert, wie stark der Zufall beim Sampling wirkt; nahe 0 entspricht Greedy |
 | Token | Kleinste Texteinheit, die ein Sprachmodell verarbeitet |
 | Tokenizer | Zerlegt Text in Token und ordnet ihnen Nummern zu |
 | Training | Schrittweise Anpassung der Parameter anhand von Daten |
@@ -98,6 +102,10 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[Greshake23]** K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, M. Fritz:
   *Not what you've signed up for: Compromising Real-World LLM-Integrated Applications
   with Indirect Prompt Injection.* 2023. <https://arxiv.org/abs/2302.12173>
+- **[He25]** H. He u. a.: *Defeating Nondeterminism in LLM Inference.* Thinking
+  Machines Lab, 2025.
+  <https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/>
+  (abgerufen am 30.12.2026)
 - **[Hu21]** E. J. Hu u. a.: *LoRA: Low-Rank Adaptation of Large Language Models.*
   2021. <https://arxiv.org/abs/2106.09685>
 - **[Jiang24]** A. Q. Jiang u. a.: *Mixtral of Experts.* 2024.
@@ -274,6 +282,9 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   (abgerufen am 14.12.2026)
 - **[Ollama-Lizenz]** Ollama: *LICENSE.*
   <https://github.com/ollama/ollama/blob/main/LICENSE> (abgerufen am 14.12.2026)
+- **[Ollama-Modelfile]** Ollama: *Modelfile Reference.*
+  <https://docs.ollama.com/modelfile>
+  (abgerufen am 30.12.2026)
 - **[Ollama-Tools]** Ollama: *Tool calling.*
   <https://docs.ollama.com/capabilities/tool-calling> (abgerufen am 14.12.2026)
 - **[Ollama-Vision]** Ollama: *Vision.*
