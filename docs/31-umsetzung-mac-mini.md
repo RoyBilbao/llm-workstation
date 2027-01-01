@@ -140,8 +140,10 @@ Tastatur entfernt werden.
 
 ## LLM-Laufzeit
 
-Ollama wird als möglicher Einstiegskandidat betrachtet. MLX-basierte Lösungen
-werden als Alternative bzw. Ergänzung evaluiert. Die Entscheidung erfolgt anhand
+Ollama wird als möglicher Einstiegskandidat betrachtet. Auf Apple Silicon bringt es neben
+llama.cpp auch MLX mit [[Ollama-MLX]](90-anhang.md#quellenverzeichnis) [[Ollama-GGUF]](90-anhang.md#quellenverzeichnis). Beide Wege werden innerhalb von
+Ollama verglichen (siehe [GGUF und MLX](02-grundlagen.md#gguf-und-mlx)). mlx-lm kommt
+direkt für das Fine-Tuning in Frage. Die Entscheidung erfolgt anhand
 der Kriterien aus dem Kapitel [Architektur](03-architektur.md) und wird nach einem
 Funktionstest dokumentiert.
 

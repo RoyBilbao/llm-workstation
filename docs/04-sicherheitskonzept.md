@@ -74,7 +74,8 @@ Die Lizenz der Laufzeit sagt außerdem nichts über die übrigen Bestandteile au
 
 | Bestandteil | Was zu beachten ist |
 |---|---|
-| Laufzeit (Ollama, llama.cpp) | Quellcode offen, MIT-Lizenz |
+| Laufzeit (Ollama, llama.cpp, MLX, mlx-lm) | Quellcode offen, MIT-Lizenz [[MLX-Repo]](90-anhang.md#quellenverzeichnis) [[MLX-LM]](90-anhang.md#quellenverzeichnis) |
+| Anwendung mit eingebauter Laufzeit | Lizenz gesondert prüfen; LM Studio etwa ist nicht quelloffen [[LMStudio-AGB]](90-anhang.md#quellenverzeichnis) |
 | Modelle | Jeweils eigene Lizenz; oft sind nur die Gewichte offen, nicht die Trainingsdaten |
 | Cloud-Modelle von Ollama | Online-Dienst, Eingaben verlassen die eigene Umgebung; lässt sich abschalten [[Ollama-FAQ]](90-anhang.md#quellenverzeichnis) |
 

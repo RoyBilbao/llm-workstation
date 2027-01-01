@@ -63,6 +63,7 @@ Fähigkeiten des Speichersystems ab.
 | LLM | Large Language Model; großes Sprachmodell |
 | LoRA | Low-Rank Adaptation; Fine-Tuning über kleine Zusatzmatrizen statt über alle Gewichte |
 | MCP | Model Context Protocol; offenes Protokoll zur Anbindung von Daten und Werkzeugen |
+| MLX | Apples Framework für maschinelles Lernen auf Apple Silicon; mit mlx-lm auch Laufzeit für Sprachmodelle |
 | Modelllaufzeit | Programm, das Modelle lädt, ausführt und über eine Schnittstelle bereitstellt, zum Beispiel Ollama |
 | MoE | Mixture of Experts; Modellarchitektur, die je Token nur einen Teil der Gewichte nutzt |
 | Multi-Agenten-System | System, in dem mehrere Agenten mit eigenem Kontext und eigenen Rechten eine Aufgabe gemeinsam bearbeiten |
@@ -260,6 +261,14 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[Llama-Quantize]** llama.cpp: *quantize.*
   <https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md>
   (abgerufen am 14.12.2026)
+- **[LMStudio]** LM Studio: *Welcome to LM Studio Docs.*
+  <https://lmstudio.ai/docs/app> (abgerufen am 30.12.2026)
+- **[LMStudio-AGB]** LM Studio: *App Terms of Service.*
+  <https://lmstudio.ai/app-terms> (abgerufen am 30.12.2026)
+- **[LMStudio-MLX]** LM Studio: *mlx-engine.*
+  <https://github.com/lmstudio-ai/mlx-engine> (abgerufen am 30.12.2026)
+- **[LMStudio-Offline]** LM Studio: *Offline Operation.*
+  <https://lmstudio.ai/docs/app/offline> (abgerufen am 30.12.2026)
 - **[MCP-Architektur]** Model Context Protocol: *Architecture overview.*
   <https://modelcontextprotocol.io/docs/learn/architecture> (abgerufen am 14.12.2026)
 - **[MCP-Spec]** Model Context Protocol: *Specification.*
@@ -267,9 +276,13 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
 - **[MLX]** Apple: *MLX: Unified Memory.*
   <https://ml-explore.github.io/mlx/build/html/usage/unified_memory.html>
   (abgerufen am 14.12.2026)
+- **[MLX-LM]** Apple: *MLX LM.*
+  <https://github.com/ml-explore/mlx-lm> (abgerufen am 30.12.2026)
 - **[MLX-LoRA]** Apple: *MLX LM: Fine-Tuning with LoRA or QLoRA.*
   <https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md>
   (abgerufen am 14.12.2026)
+- **[MLX-Repo]** Apple: *MLX.* <https://github.com/ml-explore/mlx>
+  (abgerufen am 30.12.2026)
 - **[NVIDIA-GPU]** NVIDIA: *Compare GeForce Graphics Cards.*
   <https://www.nvidia.com/en-us/geforce/graphics-cards/compare/>
   (abgerufen am 14.12.2026)
@@ -284,12 +297,19 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   <https://docs.ollama.com/capabilities/embeddings> (abgerufen am 14.12.2026)
 - **[Ollama-FAQ]** Ollama: *Local FAQ.* <https://docs.ollama.com/faq>
   (abgerufen am 14.12.2026)
+- **[Ollama-GGUF]** Ollama: *Improved performance and model support with GGUF.* 2026.
+  <https://ollama.com/blog/improved-performance-and-model-support-with-gguf>
+  (abgerufen am 30.12.2026)
 - **[Ollama-GPU]** Ollama: *Hardware support.* <https://docs.ollama.com/gpu>
   (abgerufen am 14.12.2026)
 - **[Ollama-Kontext]** Ollama: *Context length.* <https://docs.ollama.com/context-length>
   (abgerufen am 30.12.2026)
 - **[Ollama-Lizenz]** Ollama: *LICENSE.*
   <https://github.com/ollama/ollama/blob/main/LICENSE> (abgerufen am 14.12.2026)
+- **[Ollama-MLX]** Ollama: *Ollama is now powered by MLX on Apple Silicon in preview.* 2026.
+  <https://ollama.com/blog/mlx> (abgerufen am 30.12.2026)
+- **[Ollama-MLX-Leistung]** Ollama: *Ollama's highest performance on Apple Silicon yet
+  with MLX.* 2026. <https://ollama.com/blog/mlx-performance> (abgerufen am 30.12.2026)
 - **[Ollama-Modelfile]** Ollama: *Modelfile Reference.*
   <https://docs.ollama.com/modelfile>
   (abgerufen am 30.12.2026)

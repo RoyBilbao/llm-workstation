@@ -185,7 +185,7 @@ Ollama ist damit weder das Modell noch der Agent, sondern der Dienst dazwischen:
 | Baustein | Aufgabe | Beispiele |
 |---|---|---|
 | Anwendung | Anfragen stellen, Ergebnisse anzeigen oder Aktionen ausführen | Open WebUI, Agent, eigenes Skript |
-| Laufzeit | Modell laden, berechnen und über eine API bereitstellen | Ollama, llama.cpp |
+| Laufzeit | Modell laden, berechnen und über eine API bereitstellen | Ollama, llama.cpp, mlx-lm |
 | Modell | Aus der Eingabe eine Ausgabe erzeugen | Llama, Mixtral |
 
 Durch diese Trennung lassen sich die Bausteine einzeln austauschen. Eine Anwendung kann
@@ -229,6 +229,45 @@ Modelfile mit der Anweisung `TEMPLATE` festgelegt werden [[Ollama-Modelfile]](90
 Der LLM-Server liest sie beim Laden und wendet sie auf jede Chat-Anfrage an. Die
 Anwendung muss die Zeichen des Modells nicht kennen. Mit einer falschen Vorlage antwortet
 ein Modell schlecht oder unsinnig.
+
+### GGUF und MLX
+
+Für lokale Modelle sind zwei Wege verbreitet. Sie unterscheiden sich im Dateiformat und
+in der Laufzeit, die das Format ausführt:
+
+| | GGUF | MLX |
+|---|---|---|
+| Basis | Projekt ggml, Grundlage von llama.cpp [[GGUF]](90-anhang.md#quellenverzeichnis) | Framework von Apple für maschinelles Lernen [[MLX-Repo]](90-anhang.md#quellenverzeichnis) |
+| Datei | Eine Datei mit Gewichten, Kennzahlen und Tokenizer | Modelle aus dem Hugging Face Hub, mit mlx-lm umgewandelt und quantisiert [[MLX-LM]](90-anhang.md#quellenverzeichnis) |
+| Laufzeit | llama.cpp, auch in Ollama und LM Studio | mlx-lm, auch in Ollama und LM Studio |
+| Systeme | Mac, Windows und Linux [[LMStudio]](90-anhang.md#quellenverzeichnis) | Auf Apple Silicon und dessen gemeinsamen Speicher ausgelegt [[MLX-Repo]](90-anhang.md#quellenverzeichnis) |
+| Training | Mit anderen Werkzeugen; mlx-lm gibt das Ergebnis für einige Modellfamilien als GGUF aus [[MLX-LoRA]](90-anhang.md#quellenverzeichnis) | LoRA und QLoRA mit mlx-lm [[MLX-LoRA]](90-anhang.md#quellenverzeichnis) |
+
+MLX selbst gibt es inzwischen auch für Linux, mit Unterstützung für Nvidia-Grafikkarten
+[[MLX-Repo]](90-anhang.md#quellenverzeichnis). Das Paket mlx-lm für Sprachmodelle beschreibt sich aber als Werkzeug für
+Apple Silicon [[MLX-LM]](90-anhang.md#quellenverzeichnis). Auf anderen Plattformen ist GGUF mit llama.cpp der übliche
+Weg. MLX ist damit vor allem auf dem Mac eine Alternative.
+
+Auf dem Mac stehen beide Wege oft in derselben Anwendung bereit. LM Studio führt
+GGUF-Modelle auf allen Plattformen mit llama.cpp aus und auf Apple Silicon zusätzlich
+MLX-Modelle [[LMStudio]](90-anhang.md#quellenverzeichnis). Ollama setzt auf Apple Silicon seit Version 0.19 auf MLX, zunächst als Vorschau, und
+führt seit Version 0.30 zusätzlich GGUF-Modelle über llama.cpp aus [[Ollama-MLX]](90-anhang.md#quellenverzeichnis) [[Ollama-GGUF]](90-anhang.md#quellenverzeichnis).
+Welche Laufzeit rechnet, hängt dann vom Format des gewählten Modells ab. Bei Ollama ist
+es am Namen erkennbar, etwa `gemma4:12b-mlx` [[Ollama-MLX-Leistung]](90-anhang.md#quellenverzeichnis).
+
+Zwei Punkte sind beim Vergleich zu beachten:
+
+- **Quantisierung:** Beide Wege quantisieren auf eigene Weise. mlx-lm erzeugt
+  standardmäßig 4 Bit [[MLX-LM]](90-anhang.md#quellenverzeichnis), GGUF kennt zum Beispiel Q4_K_M. Gleiche Bitzahl
+  bedeutet nicht gleiche Qualität: Ollama misst für Gemma 4 12B mit dem 4-Bit-Format NVFP4
+  nur etwa halb so viel Qualitätsverlust wie mit Q4_K_M [[Ollama-MLX-Leistung]](90-anhang.md#quellenverzeichnis).
+- **Geschwindigkeit:** Ollama berichtet mit MLX auf Apple Silicon deutlich höhere Werte
+  als mit der vorherigen Umsetzung [[Ollama-MLX]](90-anhang.md#quellenverzeichnis). Das sind Angaben des Herstellers mit
+  unterschiedlichen Quantisierungen. Sie ersetzen keine eigene Messung.
+
+Für den Vergleich zwischen Mac und PC eignet sich GGUF besser, weil dieselbe Modelldatei
+auf allen Plattformen läuft. Wie die Benchmarks damit umgehen, beschreibt das Kapitel
+[Benchmarks](50-benchmarks.md#vergleichbarkeit).
 
 ### Lässt sich eine Laufzeit selbst schreiben?
 
@@ -363,11 +402,41 @@ danach eine langsamere Ausgabe.
 
 #### Mixture of Experts
 
-Bei **Mixture-of-Experts-Modellen** (MoE) wird je Token nur ein Teil der Gewichte
-verwendet. Sie können deshalb schneller sein, als ihre Gesamtgröße vermuten lässt.
-Im Speicher liegen müssen in der Regel trotzdem alle Gewichte. Mixtral 8x7B nutzt
-zum Beispiel je Token 13 von insgesamt 47 Milliarden Parametern, der Speicherbedarf
-richtet sich aber nach der Gesamtzahl [[Jiang24]](90-anhang.md#quellenverzeichnis).
+Jede Schicht eines Transformers besteht im Wesentlichen aus der Attention und einem
+Feed-Forward-Block, einem kleinen neuronalen Netz. Bei einem
+**Mixture-of-Experts-Modell** (MoE) gibt es diesen Block in jeder Schicht mehrfach. Die
+Kopien heißen **Experten**. Ein kleines zusätzliches Netz, der **Router**, wählt für jedes
+Token aus, welche Experten es verarbeiten. Mixtral 8x7B hat zum Beispiel acht Experten je
+Schicht. Der Router wählt für jedes Token in jeder Schicht zwei davon aus, und deren
+Ergebnisse werden gewichtet addiert. Schon beim nächsten Token können es andere sein
+[[Jiang24]](90-anhang.md#quellenverzeichnis).
+
+```text
+Token → Attention → Router → Experte 3 ─┐
+                             Experte 7 ─┴→ gewichtete Summe → nächste Schicht
+                    (die übrigen sechs Experten bleiben ungenutzt)
+```
+
+Der Name „Experte“ ist irreführend. Die Experten sind keine Fachleute für bestimmte
+Themen, und ihre Aufgaben werden nicht vorgegeben, sondern entstehen im Training. Bei
+Mixtral fanden die Autoren keine erkennbare Aufteilung nach Themen wie Mathematik oder
+Biologie. Ein gewisses Muster zeigte sich eher bei der Syntax [[Jiang24]](90-anhang.md#quellenverzeichnis).
+
+Für den Betrieb sind deshalb zwei Kennzahlen zu unterscheiden:
+
+| Kennzahl | Bestimmt | Mixtral 8x7B |
+|---|---|---|
+| Parameter insgesamt | Speicherbedarf | 47 Milliarden |
+| Aktive Parameter je Token | Lese- und Rechenaufwand je Token | 13 Milliarden |
+
+Weil je Token nur die Gewichte der gewählten Experten gelesen werden, kann ein MoE-Modell
+annähernd so schnell erzeugen wie ein Modell mit der Größe seiner aktiven Parameter. Im
+Speicher liegen müssen trotzdem alle Experten, denn welche gebraucht werden, entscheidet
+sich erst beim jeweiligen Token [[Jiang24]](90-anhang.md#quellenverzeichnis). MoE-Modelle passen deshalb gut zu
+Systemen mit viel, aber nicht besonders schnellem Speicher, wie dem
+[Unified Memory](#unified-memory-und-vram) von Apple Silicon. Eine Grafikkarte mit wenig
+VRAM hat das umgekehrte Problem: Sie liest schnell, kann das ganze Modell aber nicht
+aufnehmen. Bei Vergleichen werden für MoE-Modelle stets beide Kennzahlen angegeben.
 
 ### Unified Memory und VRAM
 

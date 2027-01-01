@@ -114,6 +114,20 @@ Die Laufzeit wird je Plattform anhand folgender Kriterien ausgewählt:
 - nachvollziehbare Konfiguration;
 - Möglichkeit, den Netzwerkzugriff auf das erforderliche Minimum zu beschränken.
 
+Das Kriterium offener Quellcode gilt für jede Schicht, die Prompts und Antworten sieht.
+Bringt eine Anwendung die Laufzeit selbst mit, zählt deshalb auch die Anwendung. Ein
+Beispiel ist LM Studio: Die mitgelieferte MLX-Laufzeit steht unter der MIT-Lizenz
+[[LMStudio-MLX]](90-anhang.md#quellenverzeichnis), die Anwendung selbst ist nicht quelloffen. Ihre Nutzungsbedingungen
+bezeichnen den Quellcode als Geschäftsgeheimnis und untersagen, ihn zu rekonstruieren
+[[LMStudio-AGB]](90-anhang.md#quellenverzeichnis). Laut Hersteller verlassen Eingaben an lokale Modelle das Gerät nicht.
+Verbindungen ins Internet gibt es für Modellsuche, Downloads, neue Laufzeiten und Updates
+[[LMStudio-Offline]](90-anhang.md#quellenverzeichnis). Nachprüfen lässt sich das nur am Netzwerkverkehr, nicht am
+Quellcode.
+
+Ollama ist quelloffen [[Ollama-Lizenz]](90-anhang.md#quellenverzeichnis) und bringt auf dem Mac sowohl llama.cpp als auch
+MLX mit [[Ollama-MLX]](90-anhang.md#quellenverzeichnis) [[Ollama-GGUF]](90-anhang.md#quellenverzeichnis). MLX lässt sich damit erproben, ohne die Anwendung zu
+wechseln (siehe [GGUF und MLX](02-grundlagen.md#gguf-und-mlx)).
+
 Modelle werden nach Einsatzzweck und Ressourcenbedarf ausgewählt. Der interne
 Speicher ist zunächst der Ablageort für aktive Modelle. Ein externes Laufwerk ist
 keine Voraussetzung der ersten Ausbaustufe.

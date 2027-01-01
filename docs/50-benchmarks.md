@@ -63,6 +63,17 @@ Nutzen zwei Plattformen unterschiedliche Laufzeiten oder Modellformate, wird die
 angegeben. Das Ergebnis vergleicht dann die Kombination aus Hardware und Software,
 nicht die Hardware allein.
 
+Für Laufzeit und Modellformat gilt (siehe [GGUF und MLX](02-grundlagen.md#gguf-und-mlx)):
+
+- **Gemeinsame Basis ist GGUF mit llama.cpp.** Dieselbe Modelldatei läuft auf allen
+  Plattformen, sodass sich die Hardware vergleichen lässt.
+- **Auf dem Mac wird MLX zusätzlich gemessen.** Diese Werte gelten als eigene Messreihe
+  und werden nur mit Angabe des Formats neben die GGUF-Werte gestellt.
+- **Die Quantisierung wird mit Namen angegeben,** etwa Q4_K_M oder MLX 4 Bit. Die Angabe
+  „4 Bit“ allein reicht nicht.
+- **Herstellerangaben werden nachgemessen.** Geschwindigkeitsvergleiche der Anbieter
+  dienen als Anhaltspunkt, nicht als Ergebnis.
+
 ## Testszenarien
 
 | Szenario | Eingabe | Ausgabe | Zweck |
@@ -89,8 +100,10 @@ festgelegt.
 - Plattform mit Prozessor, Grafikkarte und Speicher;
 - Betriebssystem und Treiberversion;
 - LLM-Laufzeit mit Version und Einstellungen;
+- bei Laufzeiten mit mehreren Rechenwegen der verwendete, etwa llama.cpp oder MLX in Ollama;
 - Einstellungen der Textgenerierung: Temperatur, Seed, Top-k, Top-p;
 - Modell, Version, Format und Quantisierung;
+- bei MoE-Modellen Parameter insgesamt und aktive Parameter je Token;
 - Kontextlänge und Testszenario;
 - Anzahl der Durchläufe;
 - Messverfahren für die Leistungsaufnahme.
