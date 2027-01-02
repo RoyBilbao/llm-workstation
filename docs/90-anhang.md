@@ -54,6 +54,7 @@ Fähigkeiten des Speichersystems ab.
 | Geringste Rechte (Least Privilege) | Prinzip, nach dem ein Benutzer oder Prozess nur die minimal notwendigen Rechte erhält |
 | GGUF | Dateiformat, das Gewichte, Kennzahlen und Tokenizer eines Modells in einer Datei bündelt |
 | Greedy | Auswahlverfahren, bei dem immer das wahrscheinlichste nächste Token gewählt wird |
+| Hintertür (Backdoor) | In den Gewichten verankertes Fehlverhalten, das nur bei einem bestimmten Auslöser in der Eingabe auftritt |
 | Host | System, auf dem die LLM-Laufzeit arbeitet |
 | In-Context Learning | Fähigkeit eines Modells, Anweisungen und Beispiele im Prompt aufzugreifen, ohne dass sich seine Gewichte ändern |
 | Inferenz | Anwendung eines trainierten Modells auf eine Eingabe |
@@ -101,6 +102,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   2025. <https://arxiv.org/abs/2503.18813>
 - **[Dettmers23]** T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer: *QLoRA:
   Efficient Finetuning of Quantized LLMs.* 2023. <https://arxiv.org/abs/2305.14314>
+- **[Egashira24]** K. Egashira, M. Vero, R. Staab u. a.: *Exploiting LLM Quantization.*
+  2024. <https://arxiv.org/abs/2405.18137>
 - **[Gao23]** Y. Gao u. a.: *Retrieval-Augmented Generation for Large Language Models:
   A Survey.* 2023. <https://arxiv.org/abs/2312.10997>
 - **[Greshake23]** K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, M. Fritz:
@@ -112,6 +115,9 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   (abgerufen am 30.12.2026)
 - **[Hu21]** E. J. Hu u. a.: *LoRA: Low-Rank Adaptation of Large Language Models.*
   2021. <https://arxiv.org/abs/2106.09685>
+- **[Hubinger24]** E. Hubinger, C. Denison, J. Mu u. a.: *Sleeper Agents: Training
+  Deceptive LLMs that Persist Through Safety Training.* 2024.
+  <https://arxiv.org/abs/2401.05566>
 - **[Jiang24]** A. Q. Jiang u. a.: *Mixtral of Experts.* 2024.
   <https://arxiv.org/abs/2401.04088>
 - **[Kurt26]** U. Kurt: *Which Quantization Should I Use? A Unified Evaluation of
@@ -130,6 +136,8 @@ Version abzugleichen. Bei Webseiten ist deshalb das Abrufdatum angegeben.
   human feedback.* 2022. <https://arxiv.org/abs/2203.02155>
 - **[Ovadia23]** O. Ovadia, M. Brief, M. Mishaeli, O. Elisha: *Fine-Tuning or Retrieval?
   Comparing Knowledge Injection in LLMs.* 2023. <https://arxiv.org/abs/2312.05934>
+- **[Souly25]** A. Souly, J. Rando, E. Chapman u. a.: *Poisoning Attacks on LLMs Require
+  a Near-constant Number of Poison Samples.* 2025. <https://arxiv.org/abs/2510.07192>
 - **[Wang24]** L. Wang u. a.: *A survey on large language model based autonomous
   agents.* Frontiers of Computer Science 18(6), 186345, 2024.
   <https://doi.org/10.1007/s11704-024-40231-1>, Preprint:

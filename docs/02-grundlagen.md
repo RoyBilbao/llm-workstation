@@ -502,7 +502,8 @@ Für den lokalen Betrieb folgt daraus:
   Anwendung frühere Inhalte erneut als Eingabe mitschickt.
 - **Herkunft:** Manipulierte Trainingsdaten können verstecktes Fehlverhalten in einem
   Modell verankern, und Modelldateien können Schadcode enthalten [[OWASP-LLM04]](90-anhang.md#quellenverzeichnis).
-  Modelle sollten deshalb nur aus vertrauenswürdigen Quellen stammen.
+  Modelle sollten deshalb nur aus vertrauenswürdigen Quellen stammen (siehe
+  [Hintertüren in Modellen](04-sicherheitskonzept.md#hintertüren-in-modellen)).
 
 ### Prompt und Kontext
 
@@ -1033,6 +1034,12 @@ können beispielsweise in Dokumenten, Webseiten, Quellcode oder E-Mails stehen. 
 spricht man von indirekter Prompt Injection [[Greshake23]](90-anhang.md#quellenverzeichnis) [[OWASP-LLM01]](90-anhang.md#quellenverzeichnis). Ob es einen
 vollständig zuverlässigen Schutz gibt, ist nach Einschätzung von OWASP unklar
 [[OWASP-LLM01]](90-anhang.md#quellenverzeichnis).
+
+Verwandt, aber verschieden ist eine Hintertür im Modell: Dort steckt das Fehlverhalten
+bereits in den Gewichten, und ein bestimmtes Wort in der Eingabe löst es aus
+[[OWASP-LLM04]](90-anhang.md#quellenverzeichnis). Ein solcher Auslöser kann auch über eine
+indirekte Prompt Injection in den Prompt gelangen (siehe
+[Hintertüren in Modellen](04-sicherheitskonzept.md#hintertüren-in-modellen)).
 
 Ein Systemprompt ist keine Zugriffskontrolle [[OWASP-LLM07]](90-anhang.md#quellenverzeichnis). Sicherheitsentscheidungen
 müssen deshalb außerhalb des Modells durch Berechtigungsprüfungen, erlaubte Werkzeuge,

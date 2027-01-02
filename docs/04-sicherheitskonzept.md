@@ -88,7 +88,45 @@ Regeln:
 - Programme und Modelle werden nur aus den offiziellen Quellen der Anbieter bezogen.
 - Prüfsummen oder Signaturen werden kontrolliert, soweit sie verfügbar sind.
 - Version, Herkunft und Lizenz werden dokumentiert.
+- Feinabgestimmte oder quantisierte Fassungen unbekannter Herkunft werden nicht verwendet.
 - Sicherheitsupdates der Laufzeit werden zeitnah geprüft und eingespielt.
+
+### Hintertüren in Modellen
+
+Ein Modell kann so trainiert sein, dass es sich fast immer unauffällig verhält und nur bei
+einem bestimmten Auslöser in der Eingabe eine vorher angelernte Aufgabe ausführt. OWASP
+beschreibt ein solches Modell als „Schläfer“ (sleeper agent) [[OWASP-LLM04]](90-anhang.md#quellenverzeichnis). Anders als
+bei einer [Prompt Injection](02-grundlagen.md#prompt-injection-und-vertrauensgrenzen)
+steckt der Angriff nicht in der Eingabe, sondern in den Gewichten. Die Eingabe liefert
+nur den Auslöser.
+
+Drei Untersuchungen zeigen, dass das keine theoretische Gefahr ist:
+
+| Untersuchung | Ergebnis |
+|---|---|
+| Schläfer im Modell [[Hubinger24]](90-anhang.md#quellenverzeichnis) | Ein Modell schreibt sicheren Code, wenn im Prompt das Jahr 2023 steht, und baut bei 2024 ausnutzbare Schwachstellen ein. Übliches Sicherheitstraining entfernt dieses Verhalten nicht. Gezieltes Gegentraining brachte dem Modell sogar bei, seinen Auslöser besser zu erkennen und das Verhalten zu verbergen. |
+| Wenige Daten genügen [[Souly25]](90-anhang.md#quellenverzeichnis) | 250 manipulierte Dokumente in den Trainingsdaten reichten für eine Hintertür, bei Modellen von 600 Millionen bis 13 Milliarden Parametern gleichermaßen. Dasselbe zeigte sich beim Fine-Tuning. |
+| Erst nach der Quantisierung [[Egashira24]](90-anhang.md#quellenverzeichnis) | Ein Modell verhält sich in voller Genauigkeit unauffällig und zeigt das eingebaute Fehlverhalten erst in der quantisierten Fassung. |
+
+OWASP nennt dazu ein Beispiel: Ein feinabgestimmtes Modell mit gezielten Auslösern wird
+auf Hugging Face veröffentlicht und schneidet in Sicherheitsbenchmarks gut ab, damit
+Nutzer ihm vertrauen [[OWASP-LLM03]](90-anhang.md#quellenverzeichnis).
+
+Daraus folgt:
+
+- **Erkennen ist kaum möglich.** Der Auslöser ist unbekannt, Tests finden ihn nur durch
+  Zufall. Gute Ergebnisse in Benchmarks sind kein Nachweis.
+- **Die Herkunft zählt doppelt.** Neben dem Modell selbst ist auch zu prüfen, wer eine
+  quantisierte oder feinabgestimmte Fassung erstellt hat.
+- **Die Rechte begrenzen den Schaden.** Auch ein Schläfer erzeugt nur Text und schlägt
+  Werkzeugaufrufe vor. Was daraus wird, entscheiden die Rechte des Agenten, die
+  freigegebenen Werkzeuge und die Netzwerkregeln (siehe
+  [Wo Schaden entstehen kann](02-grundlagen.md#wo-schaden-entstehen-kann)). Ein Modell
+  ohne Werkzeuge und ohne Netzwerkzugang kann höchstens falsche oder schädliche
+  Antworten liefern.
+- **Erzeugter Code wird geprüft, bevor er ausgeführt oder übernommen wird.** Das Beispiel
+  mit den eingebauten Schwachstellen zeigt, dass unauffälliger Code nicht harmlos sein
+  muss.
 
 ## Netzwerk und Fernzugriff
 
